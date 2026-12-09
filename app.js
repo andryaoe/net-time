@@ -7,7 +7,7 @@ const memeCache = {};
 
 function nearestEra(y) { return ERA_ANCHORS.reduce((b, n) => Math.abs(n - y) < Math.abs(b - y) ? n : b, ERA_ANCHORS[0]); }
 
-/* --- Era Audio Synthesizer --- */
+/* --- Era Audio --- */
 function ensureAudio() {
   if (!soundOn) return null;
   if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); }
@@ -75,32 +75,19 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => { playC
 document.querySelectorAll("[data-min]").forEach(b => b.onclick = () => { playClick(); $(b.dataset.min).classList.add("minimized"); renderTaskbar(); });
 document.querySelectorAll("[data-max]").forEach(b => b.onclick = () => { playClick(); $(b.dataset.max).classList.toggle("maximized"); focusWin(b.dataset.max); });
 
-/* --- Real Meme Images Loader (Wikipedia REST API) --- */
+/* --- Real Meme Images --- */
 async function loadRealMemes(e, targetYear) {
   $("memeTitle").textContent = Number(targetYear) <= 2004 ? "C:\\Desktop\\Memes" : "Memes";
   $("memeBody").innerHTML = `<div class="card-grid">${e.memes.map((m, idx) => `
-    <article class="meme-card" id="meme-${idx}">
-      <div class="meme-fallback" id="mimg-${idx}">${m.art}</div>
-      <h4>${esc(m.name)} (${esc(m.year)})</h4>
-      <p id="mdesc-${idx}">${esc(m.desc)}</p>
-      <a class="src" href="${esc(m.src)}" target="_blank" rel="noopener noreferrer">Source ↗</a>
-    </article>`).join("")}</div>`;
-
+    <article class="meme-card"><div class="meme-fallback" id="mimg-${idx}">${m.art}</div><h4>${esc(m.name)} (${esc(m.year)})</h4><p>${esc(m.desc)}</p><a class="src" href="${esc(m.src)}" target="_blank" rel="noopener noreferrer">Source ↗</a></article>`).join("")}</div>`;
   for (let i = 0; i < e.memes.length; i++) {
     const m = e.memes[i]; if (!m.wiki) continue;
     try {
       let data = memeCache[m.wiki];
-      if (!data) {
-        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(m.wiki)}`);
-        if (res.ok) { data = await res.json(); memeCache[m.wiki] = data; }
-      }
-      if (year !== targetYear || !data) continue;
+      if (!data) { const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(m.wiki)}`); if (r.ok) { data = await r.json(); memeCache[m.wiki] = data; } }
+      if (year !== targetYear || !data?.thumbnail?.source) continue;
       const box = $("mimg-" + i);
-      if (box && data.thumbnail?.source) {
-        const img = document.createElement("img");
-        img.className = "meme-img"; img.src = data.thumbnail.source; img.alt = m.name; img.loading = "lazy";
-        box.replaceWith(img);
-      }
+      if (box) { const img = document.createElement("img"); img.className = "meme-img"; img.src = data.thumbnail.source; img.alt = m.name; img.loading = "lazy"; box.replaceWith(img); }
     } catch {}
   }
 }
@@ -114,26 +101,21 @@ function setEra(y) {
   $("smBrowser").textContent = e.browser; $("smChat").textContent = e.chatApp;
   $("startText").textContent = (anchor >= 2009) ? "" : "Start";
   $("browserTitle").textContent = e.browser; $("status").textContent = e.status; $("statusYear").textContent = year;
-  $("addrLabel").textContent = anchor === "1998" ? "Location:" : "Address";
-  $("go").textContent = anchor === "1998" ? "Go" : "→";
-
+  $("addrLabel").textContent = anchor === "1998" ? "Location:" : "Address"; $("go").textContent = anchor === "1998" ? "Go" : "→";
   const bm = $("bookmarksBar"); bm.innerHTML = "";
   e.sites.forEach(s => { const b = document.createElement("button"); b.textContent = "🔖 " + s.name; b.onclick = () => { playClick(); openInput(s.url); }; bm.appendChild(b); });
   showHome();
-
   $("chatTitle").textContent = e.chatApp; $("chatStatus").textContent = "● " + e.botName;
   $("chatLog").innerHTML = `<div class="msg bot"><span class="who">${e.botName}</span>hey!</div>`;
   const cq = $("chatQuick"); cq.innerHTML = "";
   e.slang.forEach(item => { const b = document.createElement("button"); b.type = "button"; b.textContent = item.label; b.onclick = () => sendChat(item.label, item); cq.appendChild(b); });
-
   loadRealMemes(e, year);
-
   $("almanacTitle").textContent = e.sysLabel + " — Properties";
-  $("almanacBody").innerHTML = `<div class="stat-row"><div class="stat-box"><small>OS</small><strong>${e.os}</strong></div><div class="stat-box"><small>Connection</small><strong>${e.stats.speed}</strong></div><div class="stat-box"><small>Internet Users</small><strong>${e.stats.users}</strong></div><div class="stat-box"><small>Milestone</small><strong>${e.stats.milestone}</strong></div></div><p style="font-size:12px;margin:0 0 8px"><b>Sources:</b></p><ul class="source-list"><li><a href="https://web.archive.org/" target="_blank" rel="noopener noreferrer">Internet Archive (Wayback Machine)</a></li><li><a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia REST &amp; Search API</a> · <a href="https://knowyourmeme.com/" target="_blank" rel="noopener noreferrer">Know Your Meme</a></li><li><a href="https://www.webdesignmuseum.org/" target="_blank" rel="noopener noreferrer">Web Design Museum</a> · <a href="https://github.com/swiftbotlabs/dial-up-time-machine" target="_blank" rel="noopener noreferrer">Dial-Up Time Machine</a></li><li><a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener noreferrer"><b>POIDH Bounty #1585 ↗</b></a></li></ul>`;
+  $("almanacBody").innerHTML = `<div class="stat-row"><div class="stat-box"><small>OS</small><strong>${e.os}</strong></div><div class="stat-box"><small>Connection</small><strong>${e.stats.speed}</strong></div><div class="stat-box"><small>Internet Users</small><strong>${e.stats.users}</strong></div><div class="stat-box"><small>Milestone</small><strong>${e.stats.milestone}</strong></div></div><p style="font-size:12px;margin:0 0 8px"><b>Sources:</b></p><ul class="source-list"><li><a href="https://web.archive.org/" target="_blank" rel="noopener noreferrer">Internet Archive (Wayback Machine)</a></li><li><a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia API</a> · <a href="https://knowyourmeme.com/" target="_blank" rel="noopener noreferrer">Know Your Meme</a></li><li><a href="https://www.webdesignmuseum.org/" target="_blank" rel="noopener noreferrer">Web Design Museum</a> · <a href="https://github.com/swiftbotlabs/dial-up-time-machine" target="_blank" rel="noopener noreferrer">Dial-Up Time Machine</a></li><li><a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener noreferrer"><b>POIDH Bounty #1585 ↗</b></a></li></ul>`;
   tick(); renderTaskbar();
 }
 
-/* --- Browser: Real Search, Real Wikipedia Reader & Real Wayback --- */
+/* --- Browser: Real Google Search + Real Web Proxy + Era Portals --- */
 function wireWelcomeSearch() {
   const spGo = $("welcome").querySelector("#spGo"), spQ = $("welcome").querySelector("#spQ");
   if (spGo && spQ) {
@@ -141,8 +123,11 @@ function wireWelcomeSearch() {
     spQ.onkeydown = ev => { if (ev.key === "Enter" && spQ.value.trim()) runRealSearch(spQ.value.trim()); };
   }
   $("welcome").querySelectorAll("[data-url]").forEach(b => b.onclick = () => openInput(b.dataset.url));
-  $("welcome").querySelectorAll(".wiki-res").forEach(a => a.onclick = ev => { ev.preventDefault(); openRealWiki(a.dataset.wiki); });
-  $("welcome").querySelectorAll(".ia-res").forEach(a => a.onclick = ev => { ev.preventDefault(); openUrl("https://" + a.dataset.url); });
+  $("welcome").querySelectorAll(".web-res").forEach(a => a.onclick = ev => {
+    ev.preventDefault();
+    if (a.dataset.wiki && a.dataset.url.includes("wikipedia.org")) openRealWiki(a.dataset.wiki);
+    else openUrl(a.dataset.url);
+  });
 }
 
 function showHome() {
@@ -154,48 +139,42 @@ function showHome() {
 }
 
 async function runRealSearch(query, record = true) {
-  focusWin("win-browser");
-  $("address").value = "google.com/search?q=" + encodeURIComponent(query);
-  $("activeTabTitle").textContent = query + " - Search";
+  focusWin("win-browser"); $("address").value = "https://www.google.com/search?q=" + encodeURIComponent(query);
+  $("activeTabTitle").textContent = query + " - Google Search";
   if (record) { historyStack = historyStack.slice(0, historyIndex + 1); historyStack.push({ type: "search", query }); historyIndex = historyStack.length - 1; }
   $("archiveFrame").style.display = "none"; $("welcome").style.display = "none";
   $("loading").classList.add("show"); $("loadingText").textContent = `Searching ${query}...`;
 
-  const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 5000);
-  const wUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&utf8=&format=json&origin=*&srsearch=${encodeURIComponent(query)}`;
-  const iaUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(query)}&fl[]=identifier,title,year&rows=4&output=json`;
-  const [wRes, iaRes] = await Promise.allSettled([
-    fetch(wUrl, { signal: ctrl.signal }).then(r => r.json()),
-    fetch(iaUrl, { signal: ctrl.signal }).then(r => r.json())
-  ]);
-  const wikiItems = wRes.status === "fulfilled" ? (wRes.value.query?.search || []) : [];
-  const iaItems = iaRes.status === "fulfilled" ? (iaRes.value.response?.docs || []) : [];
-
+  let results = [];
+  try {
+    const r = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+    if (r.ok && r.headers.get("content-type")?.includes("json")) results = (await r.json()).results || [];
+  } catch {}
+  if (!results.length) {
+    try {
+      const w = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&utf8=&format=json&origin=*&srsearch=${encodeURIComponent(query)}`).then(r => r.json());
+      results = (w.query?.search || []).map(it => ({ title: it.title + " — Wikipedia", url: `https://en.wikipedia.org/wiki/${encodeURIComponent(it.title.replace(/ /g, "_"))}`, snippet: it.snippet.replace(/<[^>]*>/g, ""), wikiTitle: it.title }));
+    } catch {}
+  }
   $("loading").classList.remove("show");
-  $("welcome").innerHTML = renderSearchResultsHTML(query, wikiItems, iaItems, Number(year));
-  $("welcome").style.display = "block";
-  $("status").textContent = `Done (${wikiItems.length + iaItems.length} results)`;
+  $("welcome").innerHTML = renderSearchResultsHTML(query, results, Number(year));
+  $("welcome").style.display = "block"; $("status").textContent = `Done (${results.length} results)`;
   wireWelcomeSearch();
 }
 
 async function openRealWiki(title, record = true) {
-  focusWin("win-browser");
-  const slug = encodeURIComponent(title.replace(/ /g, "_"));
-  currentUrl = `https://en.wikipedia.org/wiki/${slug}`; $("address").value = currentUrl;
-  $("activeTabTitle").textContent = title;
+  focusWin("win-browser"); const slug = encodeURIComponent(title.replace(/ /g, "_"));
+  currentUrl = `https://en.wikipedia.org/wiki/${slug}`; $("address").value = currentUrl; $("activeTabTitle").textContent = title;
   if (record) { historyStack = historyStack.slice(0, historyIndex + 1); historyStack.push({ type: "wiki", title }); historyIndex = historyStack.length - 1; }
-  $("welcome").style.display = "none"; $("archiveFrame").style.display = "none";
-  $("loading").classList.add("show"); $("loadingText").textContent = `Loading ${title}...`;
+  $("welcome").style.display = "none"; $("archiveFrame").style.display = "none"; $("loading").classList.add("show"); $("loadingText").textContent = `Loading ${title}...`;
   try {
-    const res = await fetch(`https://en.wikipedia.org/w/api.php?action=parse&page=${slug}&prop=text&format=json&origin=*&disableeditsection=1&redirects=1`);
-    const data = await res.json();
+    const data = await fetch(`https://en.wikipedia.org/w/api.php?action=parse&page=${slug}&prop=text&format=json&origin=*&disableeditsection=1&redirects=1`).then(r => r.json());
     const html = data?.parse?.text?.["*"];
     if (!html) { show404(currentUrl); return; }
-    $("loading").classList.remove("show");
-    $("archiveFrame").removeAttribute("src");
-    $("archiveFrame").srcdoc = renderWikiArticleHTML(data.parse.title || title, html);
-    $("archiveFrame").style.display = "block";
-    $("status").textContent = "Done · Wikipedia";
+    const fixed = html.replace(/src="\/\//g, 'src="https://');
+    $("loading").classList.remove("show"); $("archiveFrame").removeAttribute("src");
+    $("archiveFrame").srcdoc = `<!doctype html><html><head><base href="https://en.wikipedia.org/wiki/"><style>body{font-family:sans-serif;font-size:13.5px;line-height:1.55;margin:0;padding:16px 20px}img{max-width:100%;height:auto}table.infobox{float:right;margin:0 0 12px 14px;border:1px solid #a2a9b1;background:#f8f9fa;font-size:12px;max-width:250px}.mw-editsection,.reference{display:none}</style></head><body><h1>${esc(data.parse.title||title)}</h1>${fixed}<script>document.addEventListener("click",e=>{var a=e.target.closest("a");if(!a)return;var h=a.getAttribute("href")||"";if(h.startsWith("/wiki/")&&!h.includes(":")){e.preventDefault();window.parent.postMessage({type:"openWiki",title:decodeURIComponent(h.slice(6)).replace(/_/g," ")},"*");}else if(a.href&&a.href.startsWith("http")){e.preventDefault();window.parent.postMessage({type:"openUrl",url:a.href},"*");}});<\/script></body></html>`;
+    $("archiveFrame").style.display = "block"; $("status").textContent = "Done · Wikipedia";
   } catch { show404(currentUrl); }
 }
 
@@ -218,28 +197,30 @@ function openInput(raw) {
 }
 
 async function openUrl(url, record = true) {
-  focusWin("win-browser"); currentUrl = url; $("address").value = url; $("activeTabTitle").textContent = new URL(url).hostname;
+  focusWin("win-browser"); currentUrl = url; $("address").value = url;
+  const host = new URL(url).hostname; $("activeTabTitle").textContent = host;
   if (record) { historyStack = historyStack.slice(0, historyIndex + 1); historyStack.push({ type: "url", url }); historyIndex = historyStack.length - 1; }
+  if (host.includes("wikipedia.org") && url.includes("/wiki/")) { openRealWiki(decodeURIComponent(url.split("/wiki/")[1]).replace(/_/g, " "), false); return; }
+
+  const portal = getSocialPortalHTML(host, year);
+  if (portal) {
+    $("welcome").style.display = "none"; $("loading").classList.remove("show");
+    $("archiveFrame").removeAttribute("src"); $("archiveFrame").srcdoc = portal; $("archiveFrame").style.display = "block";
+    $("status").textContent = `Done · ${host}`; return;
+  }
+
   $("welcome").style.display = "none"; $("archiveFrame").style.display = "none"; $("archiveFrame").removeAttribute("srcdoc");
-  $("loading").classList.add("show"); $("loadingText").textContent = `Connecting to ${new URL(url).hostname} (${year})...`;
-
-  let targetSrc = `https://web.archive.org/web/${year}0601000000if_/${url}`, snapDate = year;
-  try {
-    const avail = await fetch(`https://archive.org/wayback/available?url=${encodeURIComponent(url)}&timestamp=${year}0601000000`).then(r => r.json());
-    const c = avail?.archived_snapshots?.closest;
-    if (c && c.available && c.timestamp) {
-      targetSrc = `https://web.archive.org/web/${c.timestamp}if_/${url}`;
-      snapDate = `${c.timestamp.slice(0,4)}-${c.timestamp.slice(4,6)}-${c.timestamp.slice(6,8)}`;
-    }
-  } catch {}
-
+  $("loading").classList.add("show"); $("loadingText").textContent = `Loading ${host}...`;
   let done = false;
-  $("archiveFrame").onload = () => { if (!done) { done = true; $("loading").classList.remove("show"); $("archiveFrame").style.display = "block"; $("status").textContent = `Archive · ${snapDate}`; } };
-  $("archiveFrame").src = targetSrc;
-  setTimeout(() => { if (!done && $("loading").classList.contains("show")) { done = true; show404(url); } }, 13000);
+  $("archiveFrame").onload = () => { if (!done) { done = true; $("loading").classList.remove("show"); $("archiveFrame").style.display = "block"; $("status").textContent = `Done · ${host}`; } };
+  $("archiveFrame").src = `/api/browse?url=${encodeURIComponent(url)}&year=${year}`;
+  setTimeout(() => { if (!done && $("loading").classList.contains("show")) { done = true; show404(url); } }, 9000);
 }
 
-window.addEventListener("message", e => { if (e.data?.type === "openWiki" && e.data.title) openRealWiki(e.data.title); });
+window.addEventListener("message", e => {
+  if (e.data?.type === "openWiki" && e.data.title) openRealWiki(e.data.title);
+  if (e.data?.type === "openUrl" && e.data.url) openUrl(e.data.url);
+});
 $("go").onclick = () => { playClick(); openInput($("address").value); };
 $("address").addEventListener("keydown", e => { if (e.key === "Enter") openInput($("address").value); });
 $("home").onclick = () => { playClick(); showHome(); };
