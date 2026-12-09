@@ -3,12 +3,14 @@ const ERA_ANCHORS = [1998, 2004, 2009, 2012, 2016, 2020, 2026];
 const ERAS = {
   1998: {
     os:"Windows 98 SE", style:"classic", browser:"Netscape Navigator 4.5", chatApp:"mIRC #nostalgia",
+    musicApp:"Winamp 2.0", musicSkin:"winamp", musicGlyph:"⚡",
+    musicNote:"Winamp (1997) · Local MP3 & Skins Era",
     sysLabel:"My Computer", status:"Done (56.6 kbps)", botName:"CyberSurfer98",
-    stats:{users:"147M (~2.5% world)",speed:"56k Dial-Up",topBrowser:"Netscape 4 / IE 4",milestone:"Google Beta & GeoCities"},
+    stats:{users:"147M (~2.5% world)",speed:"56k Dial-Up",topBrowser:"Netscape 4 / IE 4",milestone:"GeoCities, Yahoo! & Google Beta"},
     slang:[
       {label:"a/s/l?",reply:"21/m/USA — u new to #nostalgia?"},
       {label:"brb mom needs phone",reply:"hurry back!! don't drop the modem!"},
-      {label:"check my webring!",reply:"cool homepage! signed ur GeoCities guestbook ^_^"}
+      {label:"winamp llama!",reply:"Winamp, it really whips the llama's ass!!"}
     ],
     sites:[
       {name:"Space Jam (1998)",url:"spacejam.com"},
@@ -24,18 +26,20 @@ const ERAS = {
   },
   2004: {
     os:"Windows XP", style:"xp", browser:"Internet Explorer 6", chatApp:"MSN Messenger 6.2",
+    musicApp:"Winamp 5", musicSkin:"winamp", musicGlyph:"⚡",
+    musicNote:"Winamp & LimeWire MP3 Era (2001–2006)",
     sysLabel:"My Computer", status:"Done", botName:"xX_EmoKid_04_Xx",
-    stats:{users:"910M (~14% world)",speed:"1.5 Mbps DSL",topBrowser:"Internet Explorer 6",milestone:"Friendster, MySpace & Gmail"},
+    stats:{users:"910M (~14% world)",speed:"1.5 Mbps DSL",topBrowser:"Internet Explorer 6",milestone:"Blogspot boom, Friendster & TheFacebook"},
     slang:[
       {label:"nudge!!",reply:"*SCREEN SHAKES* hey!! stop ignoring me lol"},
-      {label:"roflcopter",reply:"ROFL:ROFL:LOL:ROFL! add my Friendster pls!"},
-      {label:"pc4pc?",reply:"sure! comment my MySpace pic & ur in my Top 8!"}
+      {label:"check my blogspot!",reply:"cool blog template!! added u to my blogroll!"},
+      {label:"pc4pc?",reply:"sure! comment my Friendster/MySpace & ur in Top 8!"}
     ],
     sites:[
+      {name:"Blogspot (2004)",url:"blogspot.com"},
+      {name:"TheFacebook (2004)",url:"facebook.com"},
       {name:"Wikipedia (2004)",url:"en.wikipedia.org"},
-      {name:"BBC News (2004)",url:"news.bbc.co.uk"},
-      {name:"Yahoo! (2004)",url:"yahoo.com"},
-      {name:"Slashdot (2004)",url:"slashdot.org"}
+      {name:"Yahoo! (2004)",url:"yahoo.com"}
     ],
     memes:[
       {art:"🎧",wiki:"Numa_Numa",name:"Numa Numa",year:"2004",desc:"Gary Brolsma's webcam lip-sync viral clip.",src:"https://en.wikipedia.org/wiki/Numa_Numa"},
@@ -45,18 +49,20 @@ const ERAS = {
   },
   2009: {
     os:"Windows 7 Aero", style:"aero", browser:"Internet Explorer 8", chatApp:"Yahoo! Messenger",
+    musicApp:"iTunes & SoundCloud", musicSkin:"itunes", musicGlyph:"🎧",
+    musicNote:"iTunes Store (2003) & SoundCloud (2007) Rise",
     sysLabel:"Computer", status:"Done", botName:"LOLcat_2009",
-    stats:{users:"1.76B (~26% world)",speed:"10 Mbps Broadband",topBrowser:"IE 8 / Firefox 3",milestone:"YouTube HD & Twitter Feed"},
+    stats:{users:"1.76B (~26% world)",speed:"10 Mbps Broadband",topBrowser:"IE 8 / Firefox 3",milestone:"Reddit rises, YouTube HD & Facebook 350M"},
     slang:[
       {label:"epic fail!",reply:"omg Twitter Fail Whale is up again!!"},
-      {label:"u got rickrolled",reply:"NOOO I clicked a link and got Rick Astley >:("},
-      {label:"i can has cheezburger?",reply:"kthxbai!! brb making memes in MS Paint"}
+      {label:"frontpage of reddit",reply:"narwhal bacons at midnight!! upvoted!"},
+      {label:"new blogspot post!",reply:"nice!! dropping a link on my Facebook Wall!"}
     ],
     sites:[
-      {name:"Wikipedia (2009)",url:"en.wikipedia.org"},
       {name:"Reddit (2009)",url:"reddit.com"},
-      {name:"BBC (2009)",url:"bbc.co.uk"},
-      {name:"Internet Archive",url:"archive.org"}
+      {name:"Facebook (2009)",url:"facebook.com"},
+      {name:"YouTube (2009)",url:"youtube.com"},
+      {name:"Blogspot (2009)",url:"blogspot.com"}
     ],
     memes:[
       {art:"🎤",wiki:"Rickrolling",name:"Rickrolling",year:"2009",desc:"Bait-and-switch Rick Astley video prank.",src:"https://en.wikipedia.org/wiki/Rickrolling"},
@@ -66,17 +72,20 @@ const ERAS = {
   },
   2012: {
     os:"Windows 8 Metro", style:"metro", browser:"Google Chrome 20", chatApp:"Facebook Chat",
-    sysLabel:"This PC", status:"Connected", botName:"TumblrMutual_12",
-    stats:{users:"2.4B (~34% world)",speed:"25 Mbps + 4G",topBrowser:"Google Chrome",milestone:"1 Billion YouTube Views"},
+    musicApp:"SoundCloud / Spotify", musicSkin:"itunes", musicGlyph:"☁️",
+    musicNote:"SoundCloud Indie Wave & Early Spotify US (2011)",
+    sysLabel:"This PC", status:"Connected", botName:"InstaFilter_12",
+    stats:{users:"2.4B (~34% world)",speed:"25 Mbps + 4G",topBrowser:"Google Chrome",milestone:"Instagram $1B acquisition & 1B YouTube views"},
     slang:[
-      {label:"yolo!!",reply:"literally screaming!! reblogging on Tumblr rn"},
+      {label:"valencia filter!",reply:"post that square photo on Instagram rn!!"},
       {label:"such meme. very wow.",reply:"much nostalgia. very 2012."},
       {label:"oppa gangnam style!",reply:"1 BILLION views on YouTube already?!"}
     ],
     sites:[
-      {name:"Wikipedia (2012)",url:"en.wikipedia.org"},
-      {name:"Hacker News (2012)",url:"news.ycombinator.com"},
-      {name:"BBC (2012)",url:"bbc.com"}
+      {name:"Instagram (2012)",url:"instagram.com"},
+      {name:"Reddit (2012)",url:"reddit.com"},
+      {name:"Facebook (2012)",url:"facebook.com"},
+      {name:"Hacker News",url:"news.ycombinator.com"}
     ],
     memes:[
       {art:"🐕",wiki:"Doge_(meme)",name:"Doge",year:"2012",desc:"Shiba Inu with colorful Comic Sans captions.",src:"https://en.wikipedia.org/wiki/Doge_(meme)"},
@@ -86,17 +95,20 @@ const ERAS = {
   },
   2016: {
     os:"Windows 10", style:"modern", browser:"Google Chrome 52", chatApp:"Discord",
+    musicApp:"Spotify", musicSkin:"spotify", musicGlyph:"🟢",
+    musicNote:"Spotify Global Streaming Era (2015–Present)",
     sysLabel:"This PC", status:"Connected", botName:"VineEnjoyer#2016",
-    stats:{users:"3.4B (~46% world)",speed:"50 Mbps Fiber",topBrowser:"Chrome & Safari",milestone:"Live Streams & AR Mobile"},
+    stats:{users:"3.4B (~46% world)",speed:"50 Mbps Fiber",topBrowser:"Chrome & Safari",milestone:"IG Stories & TikTok/Douyin launch"},
     slang:[
-      {label:"do it for the vine",reply:"RIP Vine :( 6 seconds of pure comedy"},
-      {label:"pokemon go?",reply:"Meet at the park PokéStop!!"},
-      {label:"it's lit fam",reply:"100 emoji!! watching Twitch all night"}
+      {label:"check my ig story",reply:"nice!! IG just added Stories this year!"},
+      {label:"musical.ly / tiktok?",reply:"Douyin/TikTok just launched in Sept 2016!"},
+      {label:"spotify discover weekly",reply:"this algorithm knows my taste better than me lol"}
     ],
     sites:[
-      {name:"Wikipedia (2016)",url:"en.wikipedia.org"},
-      {name:"Hacker News (2016)",url:"news.ycombinator.com"},
-      {name:"Example.com",url:"example.com"}
+      {name:"Instagram (2016)",url:"instagram.com"},
+      {name:"TikTok / Musical.ly",url:"tiktok.com"},
+      {name:"Reddit (2016)",url:"reddit.com"},
+      {name:"YouTube (2016)",url:"youtube.com"}
     ],
     memes:[
       {art:"🦍",wiki:"Harambe",name:"Harambe",year:"2016",desc:"Gorilla tribute meme dominating 2016 feeds.",src:"https://en.wikipedia.org/wiki/Harambe"},
@@ -106,17 +118,20 @@ const ERAS = {
   },
   2020: {
     os:"Windows 10 / 20H2", style:"modern", browser:"Chrome 85", chatApp:"Discord & Zoom",
+    musicApp:"Spotify", musicSkin:"spotify", musicGlyph:"🟢",
+    musicNote:"Spotify Lo-Fi & TikTok Viral Hits Era (2020)",
     sysLabel:"This PC", status:"Connected", botName:"Crewmate_2020",
-    stats:{users:"4.6B (~59% world)",speed:"100 Mbps Fiber",topBrowser:"Chrome / Safari",milestone:"Remote Work & Quarantine Web"},
+    stats:{users:"4.6B (~59% world)",speed:"100 Mbps Fiber",topBrowser:"Chrome / Safari",milestone:"TikTok Global Boom & IG Reels"},
     slang:[
+      {label:"on my fyp!",reply:"TikTok's For You Page algorithm is wild this year!!"},
       {label:"red is sus",reply:"Emergency meeting!! Red vented in Electrical!!"},
-      {label:"you're on mute!",reply:"Oops sorry!! Can everyone see my screen?"},
-      {label:"dalgona coffee",reply:"whisking instant coffee 400 times lol"}
+      {label:"lofi beats to study",reply:"listening to Spotify Lo-Fi during Zoom class lol"}
     ],
     sites:[
-      {name:"Wikipedia (2020)",url:"en.wikipedia.org"},
-      {name:"Hacker News (2020)",url:"news.ycombinator.com"},
-      {name:"Internet Archive",url:"archive.org"}
+      {name:"TikTok (2020)",url:"tiktok.com"},
+      {name:"Instagram (2020)",url:"instagram.com"},
+      {name:"Reddit (2020)",url:"reddit.com"},
+      {name:"Facebook (2020)",url:"facebook.com"}
     ],
     memes:[
       {art:"⚰️",wiki:"Dancing_Pallbearers",name:"Coffin Dance",year:"2020",desc:"Ghanaian pallbearers viral lockdown meme.",src:"https://en.wikipedia.org/wiki/Dancing_Pallbearers"},
@@ -126,17 +141,20 @@ const ERAS = {
   },
   2026: {
     os:"Spatial OS 26", style:"modern", browser:"Chrome / Web26", chatApp:"Channels",
+    musicApp:"Spotify", musicSkin:"spotify", musicGlyph:"🟢",
+    musicNote:"AI Playlists, Spatial Audio & Streaming (2026)",
     sysLabel:"System", status:"Connected · 1 Gbps", botName:"TimeTraveler_26",
-    stats:{users:"5.6B+ (~69% world)",speed:"1 Gbps+ 5G/Fiber",topBrowser:"Chrome / Arc / Safari",milestone:"AI Web & Onchain Bounties"},
+    stats:{users:"5.6B+ (~69% world)",speed:"1 Gbps+ 5G/Fiber",topBrowser:"Chrome / Arc / Safari",milestone:"AI Web, Short-Form & Onchain"},
     slang:[
-      {label:"no cap, peak nostalgia",reply:"fr!! 1998 GeoCities next to 2026 hits hard."},
+      {label:"no cap, peak nostalgia",reply:"fr!! 1998 Winamp next to 2026 Spotify hits hard."},
       {label:"shipped for poidh!",reply:"LFG!! bounty #1585 on Base!"},
-      {label:"touch grass?",reply:"after one more round of Snake lol"}
+      {label:"touch grass?",reply:"after checking my TikTok & Reddit feed lol"}
     ],
     sites:[
-      {name:"POIDH #1585",url:"poidh.xyz/base/bounty/1585"},
-      {name:"Wikipedia",url:"en.wikipedia.org"},
-      {name:"Neocities",url:"neocities.org"}
+      {name:"TikTok",url:"tiktok.com"},
+      {name:"Instagram",url:"instagram.com"},
+      {name:"Reddit",url:"reddit.com"},
+      {name:"POIDH #1585",url:"poidh.xyz/base/bounty/1585"}
     ],
     memes:[
       {art:"🤖",wiki:"Frutiger_Aero",name:"Frutiger Aero Revival",year:"2026",desc:"Y2K & glossy Aero UI celebrated as comfort art.",src:"https://en.wikipedia.org/wiki/Frutiger_Aero"},

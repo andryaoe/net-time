@@ -7,7 +7,7 @@ const memeCache = {};
 
 function nearestEra(y) { return ERA_ANCHORS.reduce((b, n) => Math.abs(n - y) < Math.abs(b - y) ? n : b, ERA_ANCHORS[0]); }
 
-/* --- Era Audio --- */
+/* --- Era Audio & Music Player Synth --- */
 function ensureAudio() {
   if (!soundOn) return null;
   if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); }
@@ -49,11 +49,54 @@ function playOsChime(era) {
 function playClick() { const era = String(nearestEra(Number(year))); tone(era <= "2004" ? 920 : 680, 0.025, era <= "2004" ? "square" : "sine", 0.022); }
 function playErrorTone() { tone(240, 0.14, "triangle", 0.05, 0); tone(190, 0.2, "triangle", 0.05, 0.12); }
 
+/* --- Era Music Sequencer (Winamp / iTunes / Spotify) --- */
+const TRACKS = [
+  { name: "01. 98 MIDI Dial-Up Arp.mid", wave: "triangle", notes: [261,329,392,523,392,329,293,349] },
+  { name: "02. 2004 Euro Trance.mp3", wave: "square", notes: [440,523,659,523,440,392,440,587] },
+  { name: "03. 2010 Indie Synth (SoundCloud)", wave: "sine", notes: [349,440,523,659,523,440,392,493] },
+  { name: "04. 2020 Lo-Fi Chill (Spotify)", wave: "sine", notes: [261,329,392,493,293,349,440,523] }
+];
+let trackIdx = 1, musicPlaying = false, musicStep = 0, musicTimer = null;
+function initEq() {
+  const eq = $("musicEq"); eq.innerHTML = "";
+  for (let i = 0; i < 10; i++) { const b = document.createElement("div"); b.className = "eq-bar"; eq.appendChild(b); }
+}
+function renderPlaylist() {
+  const pl = $("musicPlaylist"); pl.innerHTML = "";
+  TRACKS.forEach((t, i) => {
+    const b = document.createElement("button"); b.className = "m-track" + (i === trackIdx ? " active" : "");
+    b.innerHTML = `<span>${t.name}</span><span>${i === trackIdx && musicPlaying ? "▶" : "♪"}</span>`;
+    b.onclick = () => { trackIdx = i; musicStep = 0; startMusic(); };
+    pl.appendChild(b);
+  });
+  $("musicNowTitle").textContent = TRACKS[trackIdx].name;
+}
+function stopMusic() {
+  musicPlaying = false; clearInterval(musicTimer); $("mPlay").textContent = "▶ Play";
+  document.querySelectorAll(".eq-bar").forEach(b => b.style.height = "6px"); renderPlaylist();
+}
+function startMusic() {
+  ensureAudio(); clearInterval(musicTimer); musicPlaying = true; $("mPlay").textContent = "⏸ Pause"; renderPlaylist();
+  musicTimer = setInterval(() => {
+    if (!soundOn || !musicPlaying) { stopMusic(); return; }
+    const t = TRACKS[trackIdx], f = t.notes[musicStep % t.notes.length];
+    tone(f, 0.17, t.wave, t.wave === "square" ? 0.018 : 0.032);
+    if (musicStep % 2 === 0) tone(f / 2, 0.25, "sine", 0.03);
+    const sec = Math.floor((musicStep * 0.22) % 60), min = Math.floor((musicStep * 0.22) / 60);
+    $("musicTime").textContent = `${String(min).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+    document.querySelectorAll(".eq-bar").forEach(b => b.style.height = (6 + Math.random() * 28) + "px");
+    musicStep++;
+  }, 220);
+}
+$("mPlay").onclick = () => musicPlaying ? stopMusic() : startMusic();
+$("mNext").onclick = () => { trackIdx = (trackIdx + 1) % TRACKS.length; musicStep = 0; if (musicPlaying) startMusic(); else renderPlaylist(); };
+$("mPrev").onclick = () => { trackIdx = (trackIdx - 1 + TRACKS.length) % TRACKS.length; musicStep = 0; if (musicPlaying) startMusic(); else renderPlaylist(); };
+
 /* --- Window Manager --- */
 function focusWin(id) { const el = $(id); if (!el) return; el.classList.add("open"); el.classList.remove("minimized"); el.style.zIndex = ++topZ; renderTaskbar(); }
 function renderTaskbar() {
   const e = ERAS[String(nearestEra(Number(year)))], box = $("taskApps"); box.innerHTML = "";
-  const titles = { browser: "🌐 " + e.browser, chat: "💬 " + e.chatApp, memes: "📁 Memes", arcade: "🕹️ Games", almanac: "💻 " + e.sysLabel };
+  const titles = { browser: "🌐 " + e.browser, chat: "💬 " + e.chatApp, music: "🎵 " + e.musicApp, memes: "📁 Memes", arcade: "🕹️ Games", almanac: "💻 " + e.sysLabel };
   document.querySelectorAll(".app-window.open").forEach(w => {
     const b = document.createElement("button");
     b.className = "task-pill" + (w.classList.contains("minimized") ? "" : " active");
@@ -71,7 +114,7 @@ document.querySelectorAll("[data-drag]").forEach(bar => bar.addEventListener("po
   const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
   window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
 }));
-document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => { playClick(); $(b.dataset.close).classList.remove("open"); renderTaskbar(); });
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => { playClick(); $(b.dataset.close).classList.remove("open"); if (b.dataset.close === "win-music") stopMusic(); renderTaskbar(); });
 document.querySelectorAll("[data-min]").forEach(b => b.onclick = () => { playClick(); $(b.dataset.min).classList.add("minimized"); renderTaskbar(); });
 document.querySelectorAll("[data-max]").forEach(b => b.onclick = () => { playClick(); $(b.dataset.max).classList.toggle("maximized"); focusWin(b.dataset.max); });
 
@@ -98,7 +141,11 @@ function setEra(y) {
   $("desktop").dataset.era = anchor; document.body.dataset.style = e.style; $("flyoutOs").textContent = e.os;
   $("icoBrowserLabel").textContent = e.browser.split(" ")[0] === "Internet" ? "Internet Explorer" : e.browser.split(" ")[0];
   $("icoChatLabel").textContent = e.chatApp.split(" ")[0]; $("icoSysLabel").textContent = e.sysLabel;
-  $("smBrowser").textContent = e.browser; $("smChat").textContent = e.chatApp;
+  $("icoMusicLabel").textContent = e.musicApp; $("icoMusicGlyph").textContent = e.musicGlyph;
+  $("smBrowser").textContent = e.browser; $("smChat").textContent = e.chatApp; $("smMusic").textContent = e.musicApp;
+  $("musicTitle").textContent = e.musicApp; $("musicWrap").dataset.skin = e.musicSkin; $("musicEraNote").textContent = e.musicNote;
+  trackIdx = anchor <= 1998 ? 0 : anchor <= 2004 ? 1 : anchor <= 2012 ? 2 : 3; renderPlaylist();
+
   $("startText").textContent = (anchor >= 2009) ? "" : "Start";
   $("browserTitle").textContent = e.browser; $("status").textContent = e.status; $("statusYear").textContent = year;
   $("addrLabel").textContent = anchor === "1998" ? "Location:" : "Address"; $("go").textContent = anchor === "1998" ? "Go" : "→";
@@ -115,7 +162,7 @@ function setEra(y) {
   tick(); renderTaskbar();
 }
 
-/* --- Browser: Real Google Search + Real Web Proxy + Era Portals --- */
+/* --- Browser --- */
 function wireWelcomeSearch() {
   const spGo = $("welcome").querySelector("#spGo"), spQ = $("welcome").querySelector("#spQ");
   if (spGo && spQ) {
@@ -129,7 +176,6 @@ function wireWelcomeSearch() {
     else openUrl(a.dataset.url);
   });
 }
-
 function showHome() {
   const e = ERAS[String(nearestEra(Number(year)))];
   currentUrl = ""; $("address").value = ""; $("activeTabTitle").textContent = e.browser;
@@ -137,19 +183,14 @@ function showHome() {
   $("loading").classList.remove("show"); $("welcome").innerHTML = getStartPageHTML(e, Number(year)); $("welcome").style.display = "block";
   wireWelcomeSearch();
 }
-
 async function runRealSearch(query, record = true) {
   focusWin("win-browser"); $("address").value = "https://www.google.com/search?q=" + encodeURIComponent(query);
   $("activeTabTitle").textContent = query + " - Google Search";
   if (record) { historyStack = historyStack.slice(0, historyIndex + 1); historyStack.push({ type: "search", query }); historyIndex = historyStack.length - 1; }
   $("archiveFrame").style.display = "none"; $("welcome").style.display = "none";
   $("loading").classList.add("show"); $("loadingText").textContent = `Searching ${query}...`;
-
   let results = [];
-  try {
-    const r = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-    if (r.ok && r.headers.get("content-type")?.includes("json")) results = (await r.json()).results || [];
-  } catch {}
+  try { const r = await fetch(`/api/search?q=${encodeURIComponent(query)}`); if (r.ok && r.headers.get("content-type")?.includes("json")) results = (await r.json()).results || []; } catch {}
   if (!results.length) {
     try {
       const w = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&utf8=&format=json&origin=*&srsearch=${encodeURIComponent(query)}`).then(r => r.json());
@@ -161,7 +202,6 @@ async function runRealSearch(query, record = true) {
   $("welcome").style.display = "block"; $("status").textContent = `Done (${results.length} results)`;
   wireWelcomeSearch();
 }
-
 async function openRealWiki(title, record = true) {
   focusWin("win-browser"); const slug = encodeURIComponent(title.replace(/ /g, "_"));
   currentUrl = `https://en.wikipedia.org/wiki/${slug}`; $("address").value = currentUrl; $("activeTabTitle").textContent = title;
@@ -169,46 +209,34 @@ async function openRealWiki(title, record = true) {
   $("welcome").style.display = "none"; $("archiveFrame").style.display = "none"; $("loading").classList.add("show"); $("loadingText").textContent = `Loading ${title}...`;
   try {
     const data = await fetch(`https://en.wikipedia.org/w/api.php?action=parse&page=${slug}&prop=text&format=json&origin=*&disableeditsection=1&redirects=1`).then(r => r.json());
-    const html = data?.parse?.text?.["*"];
-    if (!html) { show404(currentUrl); return; }
-    const fixed = html.replace(/src="\/\//g, 'src="https://');
+    const html = data?.parse?.text?.["*"]; if (!html) { show404(currentUrl); return; }
     $("loading").classList.remove("show"); $("archiveFrame").removeAttribute("src");
-    $("archiveFrame").srcdoc = `<!doctype html><html><head><base href="https://en.wikipedia.org/wiki/"><style>body{font-family:sans-serif;font-size:13.5px;line-height:1.55;margin:0;padding:16px 20px}img{max-width:100%;height:auto}table.infobox{float:right;margin:0 0 12px 14px;border:1px solid #a2a9b1;background:#f8f9fa;font-size:12px;max-width:250px}.mw-editsection,.reference{display:none}</style></head><body><h1>${esc(data.parse.title||title)}</h1>${fixed}<script>document.addEventListener("click",e=>{var a=e.target.closest("a");if(!a)return;var h=a.getAttribute("href")||"";if(h.startsWith("/wiki/")&&!h.includes(":")){e.preventDefault();window.parent.postMessage({type:"openWiki",title:decodeURIComponent(h.slice(6)).replace(/_/g," ")},"*");}else if(a.href&&a.href.startsWith("http")){e.preventDefault();window.parent.postMessage({type:"openUrl",url:a.href},"*");}});<\/script></body></html>`;
+    $("archiveFrame").srcdoc = `<!doctype html><html><head><base href="https://en.wikipedia.org/wiki/"><style>body{font-family:sans-serif;font-size:13.5px;line-height:1.55;margin:0;padding:16px 20px}img{max-width:100%;height:auto}table.infobox{float:right;margin:0 0 12px 14px;border:1px solid #a2a9b1;background:#f8f9fa;font-size:12px;max-width:250px}.mw-editsection,.reference{display:none}</style></head><body><h1>${esc(data.parse.title||title)}</h1>${html.replace(/src="\/\//g,'src="https://')}<script>document.addEventListener("click",e=>{var a=e.target.closest("a");if(!a)return;var h=a.getAttribute("href")||"";if(h.startsWith("/wiki/")&&!h.includes(":")){e.preventDefault();window.parent.postMessage({type:"openWiki",title:decodeURIComponent(h.slice(6)).replace(/_/g," ")},"*");}else if(a.href&&a.href.startsWith("http")){e.preventDefault();window.parent.postMessage({type:"openUrl",url:a.href},"*");}});<\/script></body></html>`;
     $("archiveFrame").style.display = "block"; $("status").textContent = "Done · Wikipedia";
   } catch { show404(currentUrl); }
 }
-
 function show404(rawUrl) {
   playErrorTone(); $("loading").classList.remove("show"); $("welcome").style.display = "none"; $("activeTabTitle").textContent = "404 Not Found";
   $("archiveFrame").removeAttribute("src"); $("archiveFrame").srcdoc = getErrorHTML(rawUrl, year, document.body.dataset.style);
   $("archiveFrame").style.display = "block"; $("status").textContent = "HTTP 404 Not Found";
 }
-
 function normalizeUrl(raw) {
   let s = raw.trim(); if (!s) return "";
   if (!/^https?:\/\//i.test(s)) { if (!s.includes(".") || s.includes(" ")) return null; s = "https://" + s; }
   try { const u = new URL(s); return u.hostname.includes(".") ? u.href : null; } catch { return null; }
 }
-
-function openInput(raw) {
-  const q = raw.trim(); if (!q) return;
-  const url = normalizeUrl(q);
-  if (url === null) runRealSearch(q); else openUrl(url);
-}
-
+function openInput(raw) { const q = raw.trim(); if (!q) return; const url = normalizeUrl(q); if (url === null) runRealSearch(q); else openUrl(url); }
 async function openUrl(url, record = true) {
   focusWin("win-browser"); currentUrl = url; $("address").value = url;
   const host = new URL(url).hostname; $("activeTabTitle").textContent = host;
   if (record) { historyStack = historyStack.slice(0, historyIndex + 1); historyStack.push({ type: "url", url }); historyIndex = historyStack.length - 1; }
   if (host.includes("wikipedia.org") && url.includes("/wiki/")) { openRealWiki(decodeURIComponent(url.split("/wiki/")[1]).replace(/_/g, " "), false); return; }
-
   const portal = getSocialPortalHTML(host, year);
   if (portal) {
     $("welcome").style.display = "none"; $("loading").classList.remove("show");
     $("archiveFrame").removeAttribute("src"); $("archiveFrame").srcdoc = portal; $("archiveFrame").style.display = "block";
     $("status").textContent = `Done · ${host}`; return;
   }
-
   $("welcome").style.display = "none"; $("archiveFrame").style.display = "none"; $("archiveFrame").removeAttribute("srcdoc");
   $("loading").classList.add("show"); $("loadingText").textContent = `Loading ${host}...`;
   let done = false;
@@ -216,20 +244,15 @@ async function openUrl(url, record = true) {
   $("archiveFrame").src = `/api/browse?url=${encodeURIComponent(url)}&year=${year}`;
   setTimeout(() => { if (!done && $("loading").classList.contains("show")) { done = true; show404(url); } }, 9000);
 }
-
 window.addEventListener("message", e => {
   if (e.data?.type === "openWiki" && e.data.title) openRealWiki(e.data.title);
   if (e.data?.type === "openUrl" && e.data.url) openUrl(e.data.url);
+  if (e.data?.type === "jumpYear" && e.data.year) queueTravel(e.data.year, 10);
 });
 $("go").onclick = () => { playClick(); openInput($("address").value); };
 $("address").addEventListener("keydown", e => { if (e.key === "Enter") openInput($("address").value); });
 $("home").onclick = () => { playClick(); showHome(); };
-function replayHist(h) {
-  if (!h) { showHome(); return; }
-  if (h.type === "search") runRealSearch(h.query, false);
-  else if (h.type === "wiki") openRealWiki(h.title, false);
-  else openUrl(h.url, false);
-}
+function replayHist(h) { if (!h) showHome(); else if (h.type === "search") runRealSearch(h.query, false); else if (h.type === "wiki") openRealWiki(h.title, false); else openUrl(h.url, false); }
 $("refresh").onclick = () => { playClick(); replayHist(historyStack[historyIndex]); };
 $("back").onclick = () => { playClick(); if (historyIndex > 0) replayHist(historyStack[--historyIndex]); };
 $("forward").onclick = () => { playClick(); if (historyIndex < historyStack.length - 1) replayHist(historyStack[++historyIndex]); };
@@ -239,27 +262,17 @@ function sendChat(text, preset = null) {
   if (!text.trim()) return;
   const log = $("chatLog"), e = ERAS[String(nearestEra(Number(year)))];
   log.innerHTML += `<div class="msg me"><span class="who">You</span>${esc(text)}</div>`;
-  setTimeout(() => {
-    const m = preset || e.slang.find(s => text.toLowerCase().includes(s.label.slice(0, 4)));
-    log.innerHTML += `<div class="msg bot"><span class="who">${e.botName}</span>${m ? m.reply : "lol"}</div>`;
-    log.scrollTop = log.scrollHeight; tone(760, 0.06, "sine", 0.035);
-  }, 320);
+  setTimeout(() => { const m = preset || e.slang.find(s => text.toLowerCase().includes(s.label.slice(0, 4))); log.innerHTML += `<div class="msg bot"><span class="who">${e.botName}</span>${m ? m.reply : "lol"}</div>`; log.scrollTop = log.scrollHeight; tone(760, 0.06, "sine", 0.035); }, 320);
   log.scrollTop = log.scrollHeight;
 }
 $("chatForm").onsubmit = e => { e.preventDefault(); sendChat($("chatInput").value); $("chatInput").value = ""; };
-$("nudgeBtn").onclick = () => {
-  const w = $("win-chat"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
-  [220, 180, 240].forEach((f, i) => tone(f, 0.08, "square", 0.035, i * 0.08));
-  $("chatLog").innerHTML += `<div class="msg bot"><span class="who">System</span>⚡ Nudge sent!</div>`; $("chatLog").scrollTop = $("chatLog").scrollHeight;
-};
+$("nudgeBtn").onclick = () => { const w = $("win-chat"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake"); [220, 180, 240].forEach((f, i) => tone(f, 0.08, "square", 0.035, i * 0.08)); $("chatLog").innerHTML += `<div class="msg bot"><span class="who">System</span>⚡ Nudge sent!</div>`; $("chatLog").scrollTop = $("chatLog").scrollHeight; };
 
 const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
 let activeGame = "snake", score = 0, best = { snake: 0, dodger: 0 }, snake = [{ x: 8, y: 6 }], dir = { x: 1, y: 0 }, food = { x: 12, y: 6 }, playerX = 160, rocks = [], tickCnt = 0;
 function resetGame(m) {
-  activeGame = m; score = 0;
-  document.querySelectorAll("#arcadeTabs button").forEach(b => b.classList.toggle("active", b.dataset.game === m));
-  if (m === "snake") { snake = [{ x: 8, y: 6 }, { x: 7, y: 6 }, { x: 6, y: 6 }]; dir = { x: 1, y: 0 }; food = { x: 13, y: 6 }; }
-  else { playerX = 160; rocks = []; tickCnt = 0; }
+  activeGame = m; score = 0; document.querySelectorAll("#arcadeTabs button").forEach(b => b.classList.toggle("active", b.dataset.game === m));
+  if (m === "snake") { snake = [{ x: 8, y: 6 }, { x: 7, y: 6 }, { x: 6, y: 6 }]; dir = { x: 1, y: 0 }; food = { x: 13, y: 6 }; } else { playerX = 160; rocks = []; tickCnt = 0; }
   updateScore();
 }
 function updateScore() { if (score > best[activeGame]) best[activeGame] = score; $("arcadeScore").textContent = "SCORE: " + score; $("arcadeBest").textContent = "BEST: " + best[activeGame]; }
@@ -356,11 +369,11 @@ document.addEventListener("click", e => {
   if (!e.target.closest("#yearFlyout") && !e.target.closest("#clockBtn")) $("yearFlyout").classList.remove("open");
 });
 $("crtBtn").onclick = () => { playClick(); document.body.classList.toggle("crt"); };
-$("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = soundOn ? "🔊" : "🔇"; };
+$("soundBtn").onclick = () => { soundOn = !soundOn; if (!soundOn) stopMusic(); $("soundBtn").textContent = soundOn ? "🔊" : "🔇"; };
 $("dialupBtn").onclick = () => { ensureAudio(); playDialUp(); $("startMenu").classList.remove("open"); };
 $("enter").onclick = () => { $("intro").style.display = "none"; ensureAudio(); playOsChime("2004"); focusWin("win-browser"); };
 function tick() {
   const d = new Date(); $("clockTime").textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   $("clockDate").textContent = `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}/${year}`;
 }
-buildWheel(); tick(); setInterval(tick, 30000); setEra("2004"); resetGame("snake"); renderTaskbar();
+initEq(); buildWheel(); tick(); setInterval(tick, 30000); setEra("2004"); resetGame("snake"); renderTaskbar();

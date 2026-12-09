@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14243a">
 <title>NET//TIME — Browse the Internet Through Time</title>
-<meta name="description" content="Experience authentic desktop operating systems, browsers, websites, games, and sounds from 1998 to 2026.">
+<meta name="description" content="Experience authentic desktop operating systems, browsers, websites, games, music players, and sounds from 1998 to 2026.">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="NET//TIME — Internet Nostalgia Machine (POIDH Bounty)">
@@ -24,12 +24,12 @@
   <div id="desktopIcons">
     <button class="desk-icon" data-app="browser"><span class="glyph">🌐</span><span id="icoBrowserLabel">Internet Explorer</span></button>
     <button class="desk-icon" data-app="chat"><span class="glyph">💬</span><span id="icoChatLabel">MSN Messenger</span></button>
+    <button class="desk-icon" data-app="music"><span class="glyph" id="icoMusicGlyph">⚡</span><span id="icoMusicLabel">Winamp</span></button>
     <button class="desk-icon" data-app="memes"><span class="glyph">📁</span><span>Memes</span></button>
     <button class="desk-icon" data-app="arcade"><span class="glyph">🕹️</span><span>Games</span></button>
     <button class="desk-icon" data-app="almanac"><span class="glyph">💻</span><span id="icoSysLabel">My Computer</span></button>
   </div>
 
-  <!-- Smooth Transition Veil -->
   <div id="transitionVeil" aria-hidden="true">
     <div id="veilCard"><small id="veilLabel">TIME SHIFT</small><strong id="veilYear">2004</strong></div>
   </div>
@@ -45,7 +45,7 @@
       <div id="toolbar">
         <button class="navbtn" id="back" title="Back">←</button><button class="navbtn" id="forward" title="Forward">→</button><button class="navbtn" id="refresh" title="Refresh">↻</button><button class="navbtn" id="home" title="Home">⌂</button>
         <span id="addrLabel">Address</span>
-        <input id="address" type="text" placeholder="http://" aria-label="Address bar">
+        <input id="address" type="text" placeholder="Search Google or enter URL..." aria-label="Address bar">
         <button id="go">Go</button>
       </div>
       <div id="bookmarksBar"></div>
@@ -62,6 +62,26 @@
   <section class="app-window" id="win-chat" style="left:170px;top:54px;width:min(410px,calc(100vw - 40px));height:min(470px,calc(100dvh - 90px));z-index:11">
     <div class="win-titlebar" data-drag="win-chat"><span class="appmark">💬</span><strong id="chatTitle">MSN Messenger</strong><div class="win-controls"><button data-min="win-chat">_</button><button data-max="win-chat">□</button><button class="close-btn" data-close="win-chat">✕</button></div></div>
     <div class="win-body"><div id="chatWrap"><div id="chatHeader"><span id="chatStatus">● Online</span><button id="nudgeBtn">⚡ Nudge</button></div><div id="chatLog"></div><div id="chatQuick"></div><form id="chatForm"><input id="chatInput" type="text" placeholder="Type message..."><button id="chatSend" type="submit">Send</button></form></div></div>
+  </section>
+
+  <!-- MUSIC PLAYER (Winamp / iTunes & SoundCloud / Spotify) -->
+  <section class="app-window" id="win-music" style="left:190px;top:70px;width:min(380px,calc(100vw - 32px));height:min(420px,calc(100dvh - 100px));z-index:11">
+    <div class="win-titlebar" data-drag="win-music"><span class="appmark">🎵</span><strong id="musicTitle">Winamp 2.9</strong><div class="win-controls"><button data-min="win-music">_</button><button data-max="win-music">□</button><button class="close-btn" data-close="win-music">✕</button></div></div>
+    <div class="win-body">
+      <div id="musicWrap" data-skin="winamp">
+        <div id="musicEraNote">Winamp (1997) · Local MP3 &amp; Skins Era</div>
+        <div id="musicLcd">
+          <div id="musicTrackInfo"><b id="musicNowTitle">Select a track</b><small id="musicTime">00:00</small></div>
+          <div id="musicEq"></div>
+        </div>
+        <div id="musicControls">
+          <button id="mPrev" title="Previous">⏮</button>
+          <button id="mPlay" title="Play / Pause">▶ Play</button>
+          <button id="mNext" title="Next">⏭</button>
+        </div>
+        <div id="musicPlaylist"></div>
+      </div>
+    </div>
   </section>
 
   <!-- MEMES EXPLORER -->
@@ -88,6 +108,7 @@
     <div id="startItems">
       <button data-app="browser">🌐 <span id="smBrowser">Internet Explorer</span></button>
       <button data-app="chat">💬 <span id="smChat">Messenger</span></button>
+      <button data-app="music">🎵 <span id="smMusic">Winamp</span></button>
       <button data-app="memes">📁 Memes Folder</button>
       <button data-app="arcade">🕹️ Games</button>
       <button data-app="almanac">💻 System &amp; Sources</button>
@@ -125,19 +146,15 @@
     <div class="welcome-card">
       <div class="w-badge">INTERNET NOSTALGIA MACHINE · 1998–2026</div>
       <h1>NET//TIME</h1>
-      <p class="w-lead">Step inside a virtual desktop that adapts its OS design, browser, websites, viral memes, mini-games, and system sounds to any year you choose.</p>
-
+      <p class="w-lead">Explore how the internet evolved—from Blogspot, Winamp &amp; Friendster to Reddit, Instagram, TikTok &amp; Spotify.</p>
       <div class="w-guide">
         <div class="w-step"><span>🕰️</span><div><b>How to Change the Year</b><small>Click the <b>Time &amp; Date</b> in the bottom-right corner of the taskbar, then scroll the year wheel up or down (1998–2026).</small></div></div>
-        <div class="w-step"><span>🌐</span><div><b>Real Search &amp; Archived Sites</b><small>Search anything in Google to read live pages, or enter a domain (e.g. <i>spacejam.com</i>) to load historical Internet Archive snapshots.</small></div></div>
-        <div class="w-step"><span>📁</span><div><b>Explore Desktop Apps</b><small>Open <b>Memes</b> (real images &amp; citations), <b>Messenger</b> (era slang + Nudge), <b>Games</b>, and <b>My Computer</b> (stats &amp; sources).</small></div></div>
+        <div class="w-step"><span>🌐</span><div><b>Social Media Timeline &amp; Real Search</b><small>Search anything in Google or open Blogspot, Reddit, Facebook, Instagram, and TikTok to see when each era started and evolved.</small></div></div>
+        <div class="w-step"><span>🎵</span><div><b>Music Player Evolution &amp; Apps</b><small>Open <b>Winamp / iTunes / Spotify</b> to play era synth tracks, plus <b>Memes</b>, <b>Messenger</b>, and <b>Games</b>.</small></div></div>
       </div>
-
       <div class="w-disclaimer">
-        <b>Disclaimer:</b> NET//TIME is a web-based virtual desktop simulator built for historical exploration and nostalgia—not a real operating system. External site previews depend on Internet Archive availability.<br>
-        Created as an open-source submission for the <a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener noreferrer">POIDH "Internet Nostalgia Machine" Bounty (#1585) ↗</a>.
+        <b>Disclaimer:</b> NET//TIME is a virtual desktop simulator built for historical exploration—not a real OS. Built open-source for the <a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener noreferrer">POIDH "Internet Nostalgia Machine" Bounty (#1585) ↗</a>.
       </div>
-
       <button id="enter">ENTER DESKTOP →</button>
     </div>
   </div>
