@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14243a">
+<title>NET//TIME — Browse the Internet Through Time</title>
+<meta name="description" content="Experience authentic desktop operating systems, browsers, websites, games, and sounds from 1998 to 2026.">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="NET//TIME — Internet Nostalgia Machine (POIDH Bounty)">
+<meta property="og:description" content="Travel through real desktop OS eras from 1998 to 2026. Built for POIDH Bounty #1585.">
+<meta property="og:url" content="https://GANTI-DOMAIN.vercel.app/">
+<meta property="og:image" content="https://GANTI-DOMAIN.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://GANTI-DOMAIN.vercel.app/og-image.png">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-style="xp">
+<div id="desktop" data-era="2004">
+  <div id="desktopIcons">
+    <button class="desk-icon" data-app="browser"><span class="glyph">🌐</span><span id="icoBrowserLabel">Internet Explorer</span></button>
+    <button class="desk-icon" data-app="chat"><span class="glyph">💬</span><span id="icoChatLabel">MSN Messenger</span></button>
+    <button class="desk-icon" data-app="memes"><span class="glyph">📁</span><span>Memes</span></button>
+    <button class="desk-icon" data-app="arcade"><span class="glyph">🕹️</span><span>Games</span></button>
+    <button class="desk-icon" data-app="almanac"><span class="glyph">💻</span><span id="icoSysLabel">My Computer</span></button>
+  </div>
+
+  <!-- Smooth Transition Veil -->
+  <div id="transitionVeil" aria-hidden="true">
+    <div id="veilCard"><small id="veilLabel">TIME SHIFT</small><strong id="veilYear">2004</strong></div>
+  </div>
+
+  <!-- BROWSER -->
+  <section class="app-window open" id="win-browser" style="left:112px;top:24px;width:min(850px,calc(100vw - 135px));height:min(560px,calc(100dvh - 80px));z-index:12">
+    <div class="win-titlebar" data-drag="win-browser">
+      <span class="appmark">🌐</span><strong id="browserTitle">Internet Explorer</strong>
+      <div class="win-controls"><button data-min="win-browser">_</button><button data-max="win-browser">□</button><button class="close-btn" data-close="win-browser">✕</button></div>
+    </div>
+    <div class="win-body">
+      <div id="browserTabs"><div class="btab active" id="activeTabTitle">New Tab</div></div>
+      <div id="toolbar">
+        <button class="navbtn" id="back" title="Back">←</button><button class="navbtn" id="forward" title="Forward">→</button><button class="navbtn" id="refresh" title="Refresh">↻</button><button class="navbtn" id="home" title="Home">⌂</button>
+        <span id="addrLabel">Address</span>
+        <input id="address" type="text" placeholder="http://" aria-label="Address bar">
+        <button id="go">Go</button>
+      </div>
+      <div id="bookmarksBar"></div>
+      <div id="browserBody">
+        <div id="welcome"></div>
+        <iframe id="archiveFrame" title="Browser Viewport" sandbox="allow-forms allow-scripts allow-same-origin allow-popups" referrerpolicy="no-referrer"></iframe>
+        <div id="loading"><div class="spinner"></div><span id="loadingText">Opening page...</span></div>
+      </div>
+      <div id="statusbar"><span id="status">Done</span><span id="statusYear">2004</span></div>
+    </div>
+  </section>
+
+  <!-- MESSENGER -->
+  <section class="app-window" id="win-chat" style="left:170px;top:54px;width:min(410px,calc(100vw - 40px));height:min(470px,calc(100dvh - 90px));z-index:11">
+    <div class="win-titlebar" data-drag="win-chat"><span class="appmark">💬</span><strong id="chatTitle">MSN Messenger</strong><div class="win-controls"><button data-min="win-chat">_</button><button data-max="win-chat">□</button><button class="close-btn" data-close="win-chat">✕</button></div></div>
+    <div class="win-body"><div id="chatWrap"><div id="chatHeader"><span id="chatStatus">● Online</span><button id="nudgeBtn">⚡ Nudge</button></div><div id="chatLog"></div><div id="chatQuick"></div><form id="chatForm"><input id="chatInput" type="text" placeholder="Type message..."><button id="chatSend" type="submit">Send</button></form></div></div>
+  </section>
+
+  <!-- MEMES EXPLORER -->
+  <section class="app-window" id="win-memes" style="left:135px;top:44px;width:min(660px,calc(100vw - 36px));height:min(490px,calc(100dvh - 90px));z-index:10">
+    <div class="win-titlebar" data-drag="win-memes"><span class="appmark">📁</span><strong id="memeTitle">C:\Desktop\Memes</strong><div class="win-controls"><button data-min="win-memes">_</button><button data-max="win-memes">□</button><button class="close-btn" data-close="win-memes">✕</button></div></div>
+    <div class="win-body"><div class="scroll-pad" id="memeBody"></div></div>
+  </section>
+
+  <!-- GAMES -->
+  <section class="app-window" id="win-arcade" style="left:195px;top:50px;width:min(400px,calc(100vw - 30px));height:min(520px,calc(100dvh - 90px));z-index:10">
+    <div class="win-titlebar" data-drag="win-arcade"><span class="appmark">🕹️</span><strong id="arcadeTitle">Games</strong><div class="win-controls"><button data-min="win-arcade">_</button><button data-max="win-arcade">□</button><button class="close-btn" data-close="win-arcade">✕</button></div></div>
+    <div class="win-body"><div id="arcadeWrap"><div id="arcadeTabs"><button class="active" data-game="snake">Snake</button><button data-game="dodger">Space Dodger</button></div><div id="arcadeMeta"><span id="arcadeScore">SCORE: 0</span><span id="arcadeBest">BEST: 0</span></div><canvas id="gameCanvas" width="340" height="260"></canvas><div id="touchPad"><button class="empty"></button><button data-dir="up">▲</button><button class="empty"></button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div></div>
+  </section>
+
+  <!-- SYSTEM PROPERTIES / SOURCES -->
+  <section class="app-window" id="win-almanac" style="left:155px;top:40px;width:min(560px,calc(100vw - 36px));height:min(460px,calc(100dvh - 90px));z-index:10">
+    <div class="win-titlebar" data-drag="win-almanac"><span class="appmark">💻</span><strong id="almanacTitle">System Properties</strong><div class="win-controls"><button data-min="win-almanac">_</button><button data-max="win-almanac">□</button><button class="close-btn" data-close="win-almanac">✕</button></div></div>
+    <div class="win-body"><div class="scroll-pad" id="almanacBody"></div></div>
+  </section>
+
+  <!-- START MENU -->
+  <div id="startMenu">
+    <div id="startSide">NET//TIME</div>
+    <div id="startItems">
+      <button data-app="browser">🌐 <span id="smBrowser">Internet Explorer</span></button>
+      <button data-app="chat">💬 <span id="smChat">Messenger</span></button>
+      <button data-app="memes">📁 Memes Folder</button>
+      <button data-app="arcade">🕹️ Games</button>
+      <button data-app="almanac">💻 System &amp; Sources</button>
+      <hr>
+      <button id="dialupBtn">📞 Dial-Up Connect Tone</button>
+      <button onclick="document.getElementById('intro').style.display='flex';document.getElementById('startMenu').classList.remove('open')">❓ Welcome Guide</button>
+      <a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener noreferrer">🏆 POIDH Bounty #1585 ↗</a>
+    </div>
+  </div>
+
+  <!-- VERTICAL YEAR WHEEL FLYOUT -->
+  <div id="yearFlyout" role="dialog" aria-label="Date and Year Picker">
+    <div id="flyoutHeader"><span id="flyoutOs">Windows XP</span><small>Scroll Year</small></div>
+    <div id="yearWheelWrap"><div id="yearHighlight"></div><div id="yearWheel" tabindex="0"></div></div>
+    <div id="flyoutFooter"><button id="flyoutApply">Set Year</button></div>
+  </div>
+
+  <!-- TASKBAR -->
+  <div id="taskbar">
+    <button id="startBtn"><span>⊞</span> <span id="startText">Start</span></button>
+    <div id="taskApps"></div>
+    <div id="tray">
+      <a class="tray-btn" href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener noreferrer" title="POIDH Bounty #1585">🏆</a>
+      <button class="tray-btn" id="crtBtn" title="CRT Monitor Mode">📺</button>
+      <button class="tray-btn" id="soundBtn" title="System Audio">🔊</button>
+      <button id="clockBtn" title="Click to change year">
+        <span id="clockTime">12:00 PM</span>
+        <span id="clockDate">12/09/2004</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- WELCOME PAGE & GUIDE -->
+  <div id="intro">
+    <div class="welcome-card">
+      <div class="w-badge">INTERNET NOSTALGIA MACHINE · 1998–2026</div>
+      <h1>NET//TIME</h1>
+      <p class="w-lead">Step inside a virtual desktop that adapts its OS design, browser, websites, viral memes, mini-games, and system sounds to any year you choose.</p>
+
+      <div class="w-guide">
+        <div class="w-step"><span>🕰️</span><div><b>How to Change the Year</b><small>Click the <b>Time &amp; Date</b> in the bottom-right corner of the taskbar, then scroll the year wheel up or down (1998–2026).</small></div></div>
+        <div class="w-step"><span>🌐</span><div><b>Real Search &amp; Archived Sites</b><small>Search anything in Google to read live pages, or enter a domain (e.g. <i>spacejam.com</i>) to load historical Internet Archive snapshots.</small></div></div>
+        <div class="w-step"><span>📁</span><div><b>Explore Desktop Apps</b><small>Open <b>Memes</b> (real images &amp; citations), <b>Messenger</b> (era slang + Nudge), <b>Games</b>, and <b>My Computer</b> (stats &amp; sources).</small></div></div>
+      </div>
+
+      <div class="w-disclaimer">
+        <b>Disclaimer:</b> NET//TIME is a web-based virtual desktop simulator built for historical exploration and nostalgia—not a real operating system. External site previews depend on Internet Archive availability.<br>
+        Created as an open-source submission for the <a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener noreferrer">POIDH "Internet Nostalgia Machine" Bounty (#1585) ↗</a>.
+      </div>
+
+      <button id="enter">ENTER DESKTOP →</button>
+    </div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="sites.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
