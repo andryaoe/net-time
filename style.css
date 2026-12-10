@@ -180,3 +180,12 @@ body[data-style="modern"] #address{border-radius:99px;background:#e9edf3;border-
 #musicPlaylist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px}
 .m-track{text-align:left;padding:7px 9px;border-radius:5px;border:1px solid transparent;background:rgba(128,128,128,.1);color:inherit;font-size:11.5px;display:flex;justify-content:space-between}
 .m-track.active{border-color:currentColor;background:rgba(56,189,248,.18);font-weight:bold}
+#musicLinkBar{display:flex;gap:5px}#musicLinkIn{flex:1;min-width:0;padding:5px 8px;border-radius:6px;border:1px solid rgba(128,128,128,.4);background:rgba(255,255,255,.1);color:inherit;font-size:11px}
+#musicLinkBtn{padding:5px 10px;border:0;border-radius:6px;background:#1db954;color:#000;font-weight:bold;font-size:11px}
+#musicEmbedFrame{display:none;width:100%;height:152px;border:0;border-radius:8px;flex:none}
+#musicEmbedFrame.show{display:block}
+#musicHeadRow{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+#musicArt{width:42px;height:42px;border-radius:5px;object-fit:cover;background:#1e293b;display:none}
+#musicArt.show{display:block}
+#musicTrackInfo{flex:1;min-width:0}#musicNowTitle,#musicNowArtist{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#musicNowArtist{opacity:.75;font-size:10.5px}

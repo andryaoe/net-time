@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14243a">
 <title>NET//TIME — Browse the Internet Through Time</title>
-<meta name="description" content="Experience authentic desktop operating systems, browsers, websites, games, music players, and sounds from 1998 to 2026.">
+<meta name="description" content="Experience authentic desktop operating systems, browsers, websites, games, real viral music, and social embeds from 1998 to 2026.">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="NET//TIME — Internet Nostalgia Machine (POIDH Bounty)">
@@ -51,7 +51,7 @@
       <div id="bookmarksBar"></div>
       <div id="browserBody">
         <div id="welcome"></div>
-        <iframe id="archiveFrame" title="Browser Viewport" sandbox="allow-forms allow-scripts allow-same-origin allow-popups" referrerpolicy="no-referrer"></iframe>
+        <iframe id="archiveFrame" title="Browser Viewport" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
         <div id="loading"><div class="spinner"></div><span id="loadingText">Opening page...</span></div>
       </div>
       <div id="statusbar"><span id="status">Done</span><span id="statusYear">2004</span></div>
@@ -64,22 +64,32 @@
     <div class="win-body"><div id="chatWrap"><div id="chatHeader"><span id="chatStatus">● Online</span><button id="nudgeBtn">⚡ Nudge</button></div><div id="chatLog"></div><div id="chatQuick"></div><form id="chatForm"><input id="chatInput" type="text" placeholder="Type message..."><button id="chatSend" type="submit">Send</button></form></div></div>
   </section>
 
-  <!-- MUSIC PLAYER (Winamp / iTunes & SoundCloud / Spotify) -->
-  <section class="app-window" id="win-music" style="left:190px;top:70px;width:min(380px,calc(100vw - 32px));height:min(420px,calc(100dvh - 100px));z-index:11">
-    <div class="win-titlebar" data-drag="win-music"><span class="appmark">🎵</span><strong id="musicTitle">Winamp 2.9</strong><div class="win-controls"><button data-min="win-music">_</button><button data-max="win-music">□</button><button class="close-btn" data-close="win-music">✕</button></div></div>
+  <!-- MUSIC PLAYER -->
+  <section class="app-window" id="win-music" style="left:185px;top:56px;width:min(400px,calc(100vw - 24px));height:min(480px,calc(100dvh - 95px));z-index:11">
+    <div class="win-titlebar" data-drag="win-music"><span class="appmark">🎵</span><strong id="musicTitle">Winamp</strong><div class="win-controls"><button data-min="win-music">_</button><button data-max="win-music">□</button><button class="close-btn" data-close="win-music">✕</button></div></div>
     <div class="win-body">
       <div id="musicWrap" data-skin="winamp">
-        <div id="musicEraNote">Winamp (1997) · Local MP3 &amp; Skins Era</div>
+        <div id="musicEraNote">Winamp · Viral Hits</div>
+        <div id="musicLinkBar">
+          <input id="musicLinkIn" type="text" placeholder="Paste Spotify or YouTube link...">
+          <button id="musicLinkBtn">Embed</button>
+        </div>
+        <iframe id="musicEmbedFrame" title="Spotify or YouTube Player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
         <div id="musicLcd">
-          <div id="musicTrackInfo"><b id="musicNowTitle">Select a track</b><small id="musicTime">00:00</small></div>
+          <div id="musicHeadRow">
+            <img id="musicArt" alt="" src="">
+            <div id="musicTrackInfo"><b id="musicNowTitle">Pick a viral hit</b><small id="musicNowArtist">Era Chart</small></div>
+            <small id="musicTime">00:00</small>
+          </div>
           <div id="musicEq"></div>
         </div>
         <div id="musicControls">
-          <button id="mPrev" title="Previous">⏮</button>
-          <button id="mPlay" title="Play / Pause">▶ Play</button>
-          <button id="mNext" title="Next">⏭</button>
+          <button id="mPrev">⏮</button>
+          <button id="mPlay">▶ Play</button>
+          <button id="mNext">⏭</button>
         </div>
         <div id="musicPlaylist"></div>
+        <audio id="realAudio" crossorigin="anonymous"></audio>
       </div>
     </div>
   </section>
@@ -149,8 +159,8 @@
       <p class="w-lead">Explore how the internet evolved—from Blogspot, Winamp &amp; Friendster to Reddit, Instagram, TikTok &amp; Spotify.</p>
       <div class="w-guide">
         <div class="w-step"><span>🕰️</span><div><b>How to Change the Year</b><small>Click the <b>Time &amp; Date</b> in the bottom-right corner of the taskbar, then scroll the year wheel up or down (1998–2026).</small></div></div>
-        <div class="w-step"><span>🌐</span><div><b>Social Media Timeline &amp; Real Search</b><small>Search anything in Google or open Blogspot, Reddit, Facebook, Instagram, and TikTok to see when each era started and evolved.</small></div></div>
-        <div class="w-step"><span>🎵</span><div><b>Music Player Evolution &amp; Apps</b><small>Open <b>Winamp / iTunes / Spotify</b> to play era synth tracks, plus <b>Memes</b>, <b>Messenger</b>, and <b>Games</b>.</small></div></div>
+        <div class="w-step"><span>🌐</span><div><b>Real Social Embeds &amp; Search</b><small>Open YouTube, Instagram, TikTok, Facebook, Reddit, or Blogspot—or search Google to browse real web pages.</small></div></div>
+        <div class="w-step"><span>🎵</span><div><b>Viral Music by Era &amp; Spotify</b><small>Open <b>Winamp / iTunes / Spotify</b> to play real viral hits from each year or paste any Spotify/YouTube link.</small></div></div>
       </div>
       <div class="w-disclaimer">
         <b>Disclaimer:</b> NET//TIME is a virtual desktop simulator built for historical exploration—not a real OS. Built open-source for the <a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener noreferrer">POIDH "Internet Nostalgia Machine" Bounty (#1585) ↗</a>.

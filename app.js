@@ -3,11 +3,13 @@ const MIN_YEAR = 1998, MAX_YEAR = 2026, ITEM_H = 44;
 let year = "2004", currentUrl = "", historyStack = [], historyIndex = -1;
 let pendingYear = "2004", travelTimer = null, travelFinishTimer = null, isTraveling = false;
 let topZ = 20, audioCtx = null, soundOn = true;
-const memeCache = {};
+const memeCache = {}, musicCache = {}, resolveCache = {};
+const savedEmbeds = JSON.parse(localStorage.getItem("nt_embeds") || "{}");
 
 function nearestEra(y) { return ERA_ANCHORS.reduce((b, n) => Math.abs(n - y) < Math.abs(b - y) ? n : b, ERA_ANCHORS[0]); }
+function getEmbedUrl(p) { return savedEmbeds[p] || DEFAULT_EMBEDS[p]; }
 
-/* --- Era Audio & Music Player Synth --- */
+/* --- OS Sound Effects --- */
 function ensureAudio() {
   if (!soundOn) return null;
   if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); }
@@ -29,68 +31,103 @@ function tone(freq, dur, type = "sine", vol = 0.05, delay = 0) {
 function playDialUp() {
   try {
     const ctx = ensureAudio(); if (!ctx) return;
-    [697, 770, 852, 941, 1209, 1336].forEach((f, i) => tone(f, 0.07, "sine", 0.045, i * 0.08));
-    tone(2100, 0.4, "sine", 0.04, 0.52); tone(1400, 0.3, "square", 0.018, 0.94);
-    const buf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.1;
-    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    f.type = "bandpass"; f.frequency.value = 1650;
-    g.gain.setValueAtTime(0.05, ctx.currentTime + 1.3); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.8);
-    src.buffer = buf; src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(ctx.currentTime + 1.3);
+    [697,770,852,941,1209,1336].forEach((f,i)=>tone(f,0.07,"sine",0.045,i*0.08));
+    tone(2100,0.4,"sine",0.04,0.52); tone(1400,0.3,"square",0.018,0.94);
+    const buf=ctx.createBuffer(1,ctx.sampleRate*0.5,ctx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*0.1;
+    const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    f.type="bandpass";f.frequency.value=1650;g.gain.setValueAtTime(0.05,ctx.currentTime+1.3);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+1.8);
+    src.buffer=buf;src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(ctx.currentTime+1.3);
   } catch {}
 }
 function playOsChime(era) {
-  if (era === "1998") [261, 329, 392, 493].forEach((f, i) => tone(f, 0.25, "triangle", 0.045, i * 0.09));
-  else if (era === "2004") [622, 466, 415, 622].forEach((f, i) => tone(f, 0.22, "sine", 0.045, i * 0.12));
-  else if (era === "2009") [493, 659, 740, 987].forEach((f, i) => tone(f, 0.24, "sine", 0.04, i * 0.1));
-  else if (era === "2012" || era === "2016") { tone(523, 0.12, "sine", 0.04, 0); tone(784, 0.2, "sine", 0.04, 0.09); }
-  else [261, 392, 587].forEach((f, i) => tone(f, 0.28, "sine", 0.035, i * 0.07));
+  if (era === "1998") [261,329,392,493].forEach((f,i)=>tone(f,0.25,"triangle",0.045,i*0.09));
+  else if (era === "2004") [622,466,415,622].forEach((f,i)=>tone(f,0.22,"sine",0.045,i*0.12));
+  else if (era === "2009") [493,659,740,987].forEach((f,i)=>tone(f,0.24,"sine",0.04,i*0.1));
+  else [523,784].forEach((f,i)=>tone(f,0.2,"sine",0.04,i*0.09));
 }
 function playClick() { const era = String(nearestEra(Number(year))); tone(era <= "2004" ? 920 : 680, 0.025, era <= "2004" ? "square" : "sine", 0.022); }
-function playErrorTone() { tone(240, 0.14, "triangle", 0.05, 0); tone(190, 0.2, "triangle", 0.05, 0.12); }
+function playErrorTone() { tone(240,0.14,"triangle",0.05,0); tone(190,0.2,"triangle",0.05,0.12); }
 
-/* --- Era Music Sequencer (Winamp / iTunes / Spotify) --- */
-const TRACKS = [
-  { name: "01. 98 MIDI Dial-Up Arp.mid", wave: "triangle", notes: [261,329,392,523,392,329,293,349] },
-  { name: "02. 2004 Euro Trance.mp3", wave: "square", notes: [440,523,659,523,440,392,440,587] },
-  { name: "03. 2010 Indie Synth (SoundCloud)", wave: "sine", notes: [349,440,523,659,523,440,392,493] },
-  { name: "04. 2020 Lo-Fi Chill (Spotify)", wave: "sine", notes: [261,329,392,493,293,349,440,523] }
-];
-let trackIdx = 1, musicPlaying = false, musicStep = 0, musicTimer = null;
-function initEq() {
-  const eq = $("musicEq"); eq.innerHTML = "";
-  for (let i = 0; i < 10; i++) { const b = document.createElement("div"); b.className = "eq-bar"; eq.appendChild(b); }
-}
+/* --- Real Era Music Player (iTunes Viral Previews + Spotify/YouTube Embed) --- */
+const realAudio = $("realAudio");
+let curSongs = [], trackIdx = 0, eqTimer = null, synthTimer = null, musicPlaying = false;
+
+function initEq() { const eq = $("musicEq"); eq.innerHTML = ""; for (let i = 0; i < 10; i++) { const b = document.createElement("div"); b.className = "eq-bar"; eq.appendChild(b); } }
 function renderPlaylist() {
   const pl = $("musicPlaylist"); pl.innerHTML = "";
-  TRACKS.forEach((t, i) => {
-    const b = document.createElement("button"); b.className = "m-track" + (i === trackIdx ? " active" : "");
-    b.innerHTML = `<span>${t.name}</span><span>${i === trackIdx && musicPlaying ? "▶" : "♪"}</span>`;
-    b.onclick = () => { trackIdx = i; musicStep = 0; startMusic(); };
+  curSongs.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "m-track" + (i === trackIdx ? " active" : "");
+    b.innerHTML = `<span>${esc(s.title)} — <small>${esc(s.artist)}</small></span><span>${i === trackIdx && musicPlaying ? "▶" : "♪"}</span>`;
+    b.onclick = () => { trackIdx = i; $("musicEmbedFrame").classList.remove("show"); playSelectedSong(); };
     pl.appendChild(b);
   });
-  $("musicNowTitle").textContent = TRACKS[trackIdx].name;
 }
 function stopMusic() {
-  musicPlaying = false; clearInterval(musicTimer); $("mPlay").textContent = "▶ Play";
-  document.querySelectorAll(".eq-bar").forEach(b => b.style.height = "6px"); renderPlaylist();
+  musicPlaying = false; realAudio.pause(); clearInterval(eqTimer); clearInterval(synthTimer);
+  $("mPlay").textContent = "▶ Play";
+  document.querySelectorAll(".eq-bar").forEach(b => b.style.height = "6px");
+  renderPlaylist();
 }
-function startMusic() {
-  ensureAudio(); clearInterval(musicTimer); musicPlaying = true; $("mPlay").textContent = "⏸ Pause"; renderPlaylist();
-  musicTimer = setInterval(() => {
-    if (!soundOn || !musicPlaying) { stopMusic(); return; }
-    const t = TRACKS[trackIdx], f = t.notes[musicStep % t.notes.length];
-    tone(f, 0.17, t.wave, t.wave === "square" ? 0.018 : 0.032);
-    if (musicStep % 2 === 0) tone(f / 2, 0.25, "sine", 0.03);
-    const sec = Math.floor((musicStep * 0.22) % 60), min = Math.floor((musicStep * 0.22) / 60);
-    $("musicTime").textContent = `${String(min).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+function startEqVisuals() {
+  clearInterval(eqTimer);
+  eqTimer = setInterval(() => {
+    if (!musicPlaying) return;
     document.querySelectorAll(".eq-bar").forEach(b => b.style.height = (6 + Math.random() * 28) + "px");
-    musicStep++;
+    if (!realAudio.paused && realAudio.duration) {
+      const s = Math.floor(realAudio.currentTime);
+      $("musicTime").textContent = `00:${String(s).padStart(2, "0")}`;
+    }
+  }, 160);
+}
+async function playSelectedSong() {
+  if (!soundOn) return;
+  const s = curSongs[trackIdx]; if (!s) return;
+  $("musicNowTitle").textContent = s.title; $("musicNowArtist").textContent = "Loading audio...";
+  clearInterval(synthTimer); realAudio.pause();
+  musicPlaying = true; $("mPlay").textContent = "⏸ Pause"; renderPlaylist();
+
+  let info = musicCache[s.q];
+  if (!info) {
+    try {
+      const r = await fetch(`/api/music?q=${encodeURIComponent(s.q)}`);
+      if (r.ok) { info = await r.json(); musicCache[s.q] = info; }
+    } catch {}
+  }
+
+  if (info?.previewUrl && musicPlaying) {
+    $("musicNowTitle").textContent = info.title || s.title;
+    $("musicNowArtist").textContent = info.artist || s.artist;
+    if (info.artwork) { $("musicArt").src = info.artwork; $("musicArt").classList.add("show"); }
+    realAudio.src = info.previewUrl;
+    try { await realAudio.play(); startEqVisuals(); return; } catch {}
+  }
+
+  // Fallback synth if offline/blocked
+  $("musicNowArtist").textContent = s.artist + " (Synth)"; $("musicArt").classList.remove("show");
+  ensureAudio(); let step = 0; const notes = [261,329,392,523,440,392,329,293];
+  startEqVisuals();
+  synthTimer = setInterval(() => {
+    if (!musicPlaying || !soundOn) { stopMusic(); return; }
+    tone(notes[step % notes.length], 0.18, "triangle", 0.032);
+    $("musicTime").textContent = `00:${String(Math.floor(step * 0.22) % 60).padStart(2, "0")}`;
+    step++;
   }, 220);
 }
-$("mPlay").onclick = () => musicPlaying ? stopMusic() : startMusic();
-$("mNext").onclick = () => { trackIdx = (trackIdx + 1) % TRACKS.length; musicStep = 0; if (musicPlaying) startMusic(); else renderPlaylist(); };
-$("mPrev").onclick = () => { trackIdx = (trackIdx - 1 + TRACKS.length) % TRACKS.length; musicStep = 0; if (musicPlaying) startMusic(); else renderPlaylist(); };
+realAudio.onended = () => { trackIdx = (trackIdx + 1) % curSongs.length; playSelectedSong(); };
+$("mPlay").onclick = () => musicPlaying ? stopMusic() : playSelectedSong();
+$("mNext").onclick = () => { trackIdx = (trackIdx + 1) % curSongs.length; musicPlaying ? playSelectedSong() : renderPlaylist(); };
+$("mPrev").onclick = () => { trackIdx = (trackIdx - 1 + curSongs.length) % curSongs.length; musicPlaying ? playSelectedSong() : renderPlaylist(); };
+$("musicLinkBtn").onclick = () => {
+  const v = $("musicLinkIn").value.trim(); if (!v) return;
+  let embed = "";
+  const sp = v.match(/open\.spotify\.com\/(track|playlist|album|artist)\/([a-zA-Z0-9]+)/);
+  const yt = v.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([^?&#/]+)/);
+  if (sp) embed = `https://open.spotify.com/embed/${sp[1]}/${sp[2]}`;
+  else if (yt) embed = `https://www.youtube.com/embed/${yt[1]}`;
+  if (embed) { stopMusic(); $("musicEmbedFrame").src = embed; $("musicEmbedFrame").classList.add("show"); }
+};
 
 /* --- Window Manager --- */
 function focusWin(id) { const el = $(id); if (!el) return; el.classList.add("open"); el.classList.remove("minimized"); el.style.zIndex = ++topZ; renderTaskbar(); }
@@ -144,7 +181,9 @@ function setEra(y) {
   $("icoMusicLabel").textContent = e.musicApp; $("icoMusicGlyph").textContent = e.musicGlyph;
   $("smBrowser").textContent = e.browser; $("smChat").textContent = e.chatApp; $("smMusic").textContent = e.musicApp;
   $("musicTitle").textContent = e.musicApp; $("musicWrap").dataset.skin = e.musicSkin; $("musicEraNote").textContent = e.musicNote;
-  trackIdx = anchor <= 1998 ? 0 : anchor <= 2004 ? 1 : anchor <= 2012 ? 2 : 3; renderPlaylist();
+  stopMusic(); curSongs = e.songs || []; trackIdx = 0; $("musicArt").classList.remove("show");
+  $("musicNowTitle").textContent = curSongs[0]?.title || "Pick a track"; $("musicNowArtist").textContent = curSongs[0]?.artist || "";
+  renderPlaylist();
 
   $("startText").textContent = (anchor >= 2009) ? "" : "Start";
   $("browserTitle").textContent = e.browser; $("status").textContent = e.status; $("statusYear").textContent = year;
@@ -158,37 +197,27 @@ function setEra(y) {
   e.slang.forEach(item => { const b = document.createElement("button"); b.type = "button"; b.textContent = item.label; b.onclick = () => sendChat(item.label, item); cq.appendChild(b); });
   loadRealMemes(e, year);
   $("almanacTitle").textContent = e.sysLabel + " — Properties";
-  $("almanacBody").innerHTML = `<div class="stat-row"><div class="stat-box"><small>OS</small><strong>${e.os}</strong></div><div class="stat-box"><small>Connection</small><strong>${e.stats.speed}</strong></div><div class="stat-box"><small>Internet Users</small><strong>${e.stats.users}</strong></div><div class="stat-box"><small>Milestone</small><strong>${e.stats.milestone}</strong></div></div><p style="font-size:12px;margin:0 0 8px"><b>Sources:</b></p><ul class="source-list"><li><a href="https://web.archive.org/" target="_blank" rel="noopener noreferrer">Internet Archive (Wayback Machine)</a></li><li><a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia API</a> · <a href="https://knowyourmeme.com/" target="_blank" rel="noopener noreferrer">Know Your Meme</a></li><li><a href="https://www.webdesignmuseum.org/" target="_blank" rel="noopener noreferrer">Web Design Museum</a> · <a href="https://github.com/swiftbotlabs/dial-up-time-machine" target="_blank" rel="noopener noreferrer">Dial-Up Time Machine</a></li><li><a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener noreferrer"><b>POIDH Bounty #1585 ↗</b></a></li></ul>`;
+  $("almanacBody").innerHTML = `<div class="stat-row"><div class="stat-box"><small>OS</small><strong>${e.os}</strong></div><div class="stat-box"><small>Connection</small><strong>${e.stats.speed}</strong></div><div class="stat-box"><small>Internet Users</small><strong>${e.stats.users}</strong></div><div class="stat-box"><small>Milestone</small><strong>${e.stats.milestone}</strong></div></div><p style="font-size:12px;margin:0 0 8px"><b>Sources:</b></p><ul class="source-list"><li><a href="https://web.archive.org/" target="_blank" rel="noopener noreferrer">Internet Archive</a> · <a href="https://itunes.apple.com/" target="_blank" rel="noopener noreferrer">iTunes Music API</a></li><li><a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia API</a> · <a href="https://knowyourmeme.com/" target="_blank" rel="noopener noreferrer">Know Your Meme</a></li><li><a href="https://www.webdesignmuseum.org/" target="_blank" rel="noopener noreferrer">Web Design Museum</a> · <a href="https://github.com/swiftbotlabs/dial-up-time-machine" target="_blank" rel="noopener noreferrer">Dial-Up Time Machine</a></li><li><a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener noreferrer"><b>POIDH Bounty #1585 ↗</b></a></li></ul>`;
   tick(); renderTaskbar();
 }
 
-/* --- Browser --- */
+/* --- Browser & Real Social Embeds --- */
 function wireWelcomeSearch() {
   const spGo = $("welcome").querySelector("#spGo"), spQ = $("welcome").querySelector("#spQ");
-  if (spGo && spQ) {
-    spGo.onclick = () => { if (spQ.value.trim()) runRealSearch(spQ.value.trim()); };
-    spQ.onkeydown = ev => { if (ev.key === "Enter" && spQ.value.trim()) runRealSearch(spQ.value.trim()); };
-  }
+  if (spGo && spQ) { spGo.onclick = () => { if (spQ.value.trim()) runRealSearch(spQ.value.trim()); }; spQ.onkeydown = ev => { if (ev.key === "Enter" && spQ.value.trim()) runRealSearch(spQ.value.trim()); }; }
   $("welcome").querySelectorAll("[data-url]").forEach(b => b.onclick = () => openInput(b.dataset.url));
-  $("welcome").querySelectorAll(".web-res").forEach(a => a.onclick = ev => {
-    ev.preventDefault();
-    if (a.dataset.wiki && a.dataset.url.includes("wikipedia.org")) openRealWiki(a.dataset.wiki);
-    else openUrl(a.dataset.url);
-  });
+  $("welcome").querySelectorAll(".web-res").forEach(a => a.onclick = ev => { ev.preventDefault(); (a.dataset.wiki && a.dataset.url.includes("wikipedia.org")) ? openRealWiki(a.dataset.wiki) : openUrl(a.dataset.url); });
 }
 function showHome() {
-  const e = ERAS[String(nearestEra(Number(year)))];
-  currentUrl = ""; $("address").value = ""; $("activeTabTitle").textContent = e.browser;
+  const e = ERAS[String(nearestEra(Number(year)))]; currentUrl = ""; $("address").value = ""; $("activeTabTitle").textContent = e.browser;
   $("archiveFrame").style.display = "none"; $("archiveFrame").removeAttribute("srcdoc"); $("archiveFrame").src = "about:blank";
-  $("loading").classList.remove("show"); $("welcome").innerHTML = getStartPageHTML(e, Number(year)); $("welcome").style.display = "block";
-  wireWelcomeSearch();
+  $("loading").classList.remove("show"); $("welcome").innerHTML = getStartPageHTML(e, Number(year)); $("welcome").style.display = "block"; wireWelcomeSearch();
 }
 async function runRealSearch(query, record = true) {
   focusWin("win-browser"); $("address").value = "https://www.google.com/search?q=" + encodeURIComponent(query);
   $("activeTabTitle").textContent = query + " - Google Search";
   if (record) { historyStack = historyStack.slice(0, historyIndex + 1); historyStack.push({ type: "search", query }); historyIndex = historyStack.length - 1; }
-  $("archiveFrame").style.display = "none"; $("welcome").style.display = "none";
-  $("loading").classList.add("show"); $("loadingText").textContent = `Searching ${query}...`;
+  $("archiveFrame").style.display = "none"; $("welcome").style.display = "none"; $("loading").classList.add("show"); $("loadingText").textContent = `Searching ${query}...`;
   let results = [];
   try { const r = await fetch(`/api/search?q=${encodeURIComponent(query)}`); if (r.ok && r.headers.get("content-type")?.includes("json")) results = (await r.json()).results || []; } catch {}
   if (!results.length) {
@@ -197,10 +226,8 @@ async function runRealSearch(query, record = true) {
       results = (w.query?.search || []).map(it => ({ title: it.title + " — Wikipedia", url: `https://en.wikipedia.org/wiki/${encodeURIComponent(it.title.replace(/ /g, "_"))}`, snippet: it.snippet.replace(/<[^>]*>/g, ""), wikiTitle: it.title }));
     } catch {}
   }
-  $("loading").classList.remove("show");
-  $("welcome").innerHTML = renderSearchResultsHTML(query, results, Number(year));
-  $("welcome").style.display = "block"; $("status").textContent = `Done (${results.length} results)`;
-  wireWelcomeSearch();
+  $("loading").classList.remove("show"); $("welcome").innerHTML = renderSearchResultsHTML(query, results, Number(year));
+  $("welcome").style.display = "block"; $("status").textContent = `Done (${results.length} results)`; wireWelcomeSearch();
 }
 async function openRealWiki(title, record = true) {
   focusWin("win-browser"); const slug = encodeURIComponent(title.replace(/ /g, "_"));
@@ -217,8 +244,7 @@ async function openRealWiki(title, record = true) {
 }
 function show404(rawUrl) {
   playErrorTone(); $("loading").classList.remove("show"); $("welcome").style.display = "none"; $("activeTabTitle").textContent = "404 Not Found";
-  $("archiveFrame").removeAttribute("src"); $("archiveFrame").srcdoc = getErrorHTML(rawUrl, year, document.body.dataset.style);
-  $("archiveFrame").style.display = "block"; $("status").textContent = "HTTP 404 Not Found";
+  $("archiveFrame").removeAttribute("src"); $("archiveFrame").srcdoc = getErrorHTML(rawUrl, year); $("archiveFrame").style.display = "block"; $("status").textContent = "HTTP 404 Not Found";
 }
 function normalizeUrl(raw) {
   let s = raw.trim(); if (!s) return "";
@@ -226,17 +252,53 @@ function normalizeUrl(raw) {
   try { const u = new URL(s); return u.hostname.includes(".") ? u.href : null; } catch { return null; }
 }
 function openInput(raw) { const q = raw.trim(); if (!q) return; const url = normalizeUrl(q); if (url === null) runRealSearch(q); else openUrl(url); }
+
+async function resolveEmbed(targetUrl) {
+  if (resolveCache[targetUrl]) return resolveCache[targetUrl];
+  let info = {
+    original: targetUrl, resolvedUrl: targetUrl,
+    ytId: targetUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([^?&#/]+)/i)?.[1] || "",
+    igCode: targetUrl.match(/instagram\.com\/(?:p|reel|tv)\/([^/?#]+)/i)?.[1] || "",
+    tiktokId: targetUrl.match(/\/video\/(\d+)/)?.[1] || ""
+  };
+  try {
+    const r = await fetch(`/api/resolve?url=${encodeURIComponent(targetUrl)}`);
+    if (r.ok) { const d = await r.json(); info = { ...info, ...d }; }
+  } catch {}
+  resolveCache[targetUrl] = info; return info;
+}
+
+function detectPlatform(host) {
+  if (host.includes("youtube") || host.includes("youtu.be")) return "youtube";
+  if (host.includes("instagram")) return "instagram";
+  if (host.includes("tiktok") || host.includes("musical.ly")) return "tiktok";
+  if (host.includes("facebook") || host.includes("fb.watch")) return "facebook";
+  return null;
+}
+
 async function openUrl(url, record = true) {
   focusWin("win-browser"); currentUrl = url; $("address").value = url;
   const host = new URL(url).hostname; $("activeTabTitle").textContent = host;
   if (record) { historyStack = historyStack.slice(0, historyIndex + 1); historyStack.push({ type: "url", url }); historyIndex = historyStack.length - 1; }
   if (host.includes("wikipedia.org") && url.includes("/wiki/")) { openRealWiki(decodeURIComponent(url.split("/wiki/")[1]).replace(/_/g, " "), false); return; }
+
+  const plat = detectPlatform(host);
+  if (plat) {
+    $("welcome").style.display = "none"; $("archiveFrame").style.display = "none";
+    $("loading").classList.add("show"); $("loadingText").textContent = `Loading ${plat}...`;
+    const isSpecific = url.includes("/reel/") || url.includes("/video/") || url.includes("/share/") || url.includes("youtu.be") || url.includes("watch?v=");
+    const resolved = await resolveEmbed(isSpecific ? url : getEmbedUrl(plat));
+    $("loading").classList.remove("show");
+    $("archiveFrame").removeAttribute("src"); $("archiveFrame").srcdoc = renderRealSocialEmbed(plat, year, resolved);
+    $("archiveFrame").style.display = "block"; $("status").textContent = `Done · ${plat}`; return;
+  }
+
   const portal = getSocialPortalHTML(host, year);
   if (portal) {
     $("welcome").style.display = "none"; $("loading").classList.remove("show");
-    $("archiveFrame").removeAttribute("src"); $("archiveFrame").srcdoc = portal; $("archiveFrame").style.display = "block";
-    $("status").textContent = `Done · ${host}`; return;
+    $("archiveFrame").removeAttribute("src"); $("archiveFrame").srcdoc = portal; $("archiveFrame").style.display = "block"; return;
   }
+
   $("welcome").style.display = "none"; $("archiveFrame").style.display = "none"; $("archiveFrame").removeAttribute("srcdoc");
   $("loading").classList.add("show"); $("loadingText").textContent = `Loading ${host}...`;
   let done = false;
@@ -244,11 +306,19 @@ async function openUrl(url, record = true) {
   $("archiveFrame").src = `/api/browse?url=${encodeURIComponent(url)}&year=${year}`;
   setTimeout(() => { if (!done && $("loading").classList.contains("show")) { done = true; show404(url); } }, 9000);
 }
-window.addEventListener("message", e => {
+
+window.addEventListener("message", async e => {
   if (e.data?.type === "openWiki" && e.data.title) openRealWiki(e.data.title);
   if (e.data?.type === "openUrl" && e.data.url) openUrl(e.data.url);
   if (e.data?.type === "jumpYear" && e.data.year) queueTravel(e.data.year, 10);
+  if (e.data?.type === "saveEmbed" && e.data.platform && e.data.url) {
+    savedEmbeds[e.data.platform] = e.data.url;
+    localStorage.setItem("nt_embeds", JSON.stringify(savedEmbeds));
+    const resolved = await resolveEmbed(e.data.url);
+    $("archiveFrame").srcdoc = renderRealSocialEmbed(e.data.platform, year, resolved);
+  }
 });
+
 $("go").onclick = () => { playClick(); openInput($("address").value); };
 $("address").addEventListener("keydown", e => { if (e.key === "Enter") openInput($("address").value); });
 $("home").onclick = () => { playClick(); showHome(); };

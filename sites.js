@@ -19,120 +19,84 @@ function renderSearchResultsHTML(query, items, yr) {
 function notBornYetHTML(name, launched, jumpTo, yr, info) {
   return `<!doctype html><html><body style="font-family:system-ui,sans-serif;background:#f8fafc;color:#1e293b;padding:32px;text-align:center">
     <div style="max-width:460px;margin:16px auto;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:24px;box-shadow:0 6px 20px #0001">
-      <div style="font-size:38px;margin-bottom:8px">⏳</div>
-      <h2 style="margin:0 0 8px">${esc(name)} did not exist in ${yr}</h2>
+      <div style="font-size:38px;margin-bottom:8px">⏳</div><h2 style="margin:0 0 8px">${esc(name)} did not exist in ${yr}</h2>
       <p style="font-size:13.5px;color:#475569;line-height:1.5"><b>${esc(name)}</b> launched in <b>${launched}</b>. ${esc(info)}</p>
       <button onclick="window.parent.postMessage({type:'jumpYear',year:${jumpTo}},'*')" style="margin-top:10px;padding:10px 18px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-weight:bold;cursor:pointer">Travel to ${jumpTo} to see ${esc(name)} →</button>
     </div></body></html>`;
 }
 
-function getSocialPortalHTML(host, yr) {
+function embedBar(platform, currentLink, bg, fg) {
+  return `<div style="padding:8px 12px;background:${bg};color:${fg};display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11.5px;border-bottom:1px solid rgba(128,128,128,.25)">
+    <b>${platform.toUpperCase()}</b>
+    <input id="eIn" value="${esc(currentLink)}" placeholder="Paste your ${platform} post/video link..." style="flex:1;min-width:150px;padding:5px 8px;border-radius:5px;border:1px solid rgba(128,128,128,.4)">
+    <button onclick="var v=document.getElementById('eIn').value.trim();if(v)window.parent.postMessage({type:'saveEmbed',platform:'${platform}',url:v},'*')" style="padding:5px 10px;border:0;border-radius:5px;background:#2563eb;color:#fff;font-weight:bold;cursor:pointer">Load</button>
+    <a href="${esc(currentLink)}" target="_blank" rel="noopener noreferrer" style="color:${fg};font-weight:bold;text-decoration:none;padding:4px 7px;border:1px solid currentColor;border-radius:5px">Open ↗</a>
+  </div>`;
+}
+
+function renderRealSocialEmbed(platform, yr, resolved) {
   const y = Number(yr);
-  if (host.includes("blogspot") || host.includes("blogger")) {
-    if (y < 1999) return notBornYetHTML("Blogspot (Blogger)", 1999, 2004, y, "Created by Pyra Labs in 1999 and acquired by Google in 2003, sparking the global personal blog boom.");
-    return `<!doctype html><html><body style="margin:0;background:#e6e9ed;font-family:Georgia,serif;color:#222">
-      <div style="background:#ff5722;color:#fff;padding:10px 18px;font-family:Arial,sans-serif;display:flex;justify-content:space-between;align-items:center">
-        <b>🅱️ Blogger / Blogspot · ${yr}</b><small>Founded 1999 · Peak Personal Blogging</small>
-      </div>
-      <div style="max-width:660px;margin:16px auto;display:grid;grid-template-columns:2fr 1fr;gap:14px;padding:0 12px">
-        <div style="background:#fff;padding:16px;border:1px solid #ccc">
-          <h2 style="margin-top:0;color:#b43">My Digital Diary (${yr})</h2>
-          <p style="font-size:14px;line-height:1.6">Just customized my Blogspot HTML template and added a visitor counter! Leave a comment below before I log off for the night.</p>
-          <hr><div id="bcm" style="font-size:12px;font-family:Arial">• <b>BloggerBuddy:</b> Nice template! Check my blogspot too!</div><br>
-          <input id="bi" placeholder="Post comment..." style="width:68%;padding:4px"> <button onclick="var v=document.getElementById('bi').value;if(v){document.getElementById('bcm').innerHTML+='<br>• <b>You:</b> '+v.replace(/</g,'&lt;');document.getElementById('bi').value=''}">Publish</button>
-        </div>
-        <div style="background:#fff;padding:12px;border:1px solid #ccc;font-family:Arial;font-size:12px">
-          <b>About Me</b><p>Writing daily thoughts since 2003.</p><b>Blog Archive</b><br>▼ ${yr} (24)<br>► ${yr-1} (18)
+  if (platform === "youtube") {
+    if (y < 2005) return notBornYetHTML("YouTube", 2005, 2009, y, "Founded in Feb 2005; changed internet video forever.");
+    const vid = resolved.ytId || "2muVVnWAXmM";
+    return `<!doctype html><html><body style="margin:0;background:#0f0f0f;color:#fff;font-family:system-ui,sans-serif">
+      ${embedBar("youtube", resolved.original, "#181818", "#fff")}
+      <div style="max-width:680px;margin:14px auto;padding:0 12px">
+        <div style="position:relative;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden">
+          <iframe src="https://www.youtube.com/embed/${esc(vid)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
       </div></body></html>`;
   }
-  if (host.includes("reddit")) {
-    if (y < 2005) return notBornYetHTML("Reddit", 2005, 2009, y, "Founded by Steve Huffman & Alexis Ohanian in 2005, becoming the 'front page of the internet'.");
-    return `<!doctype html><html><body style="margin:0;background:#cee3f8;font-family:Verdana,Arial,sans-serif;font-size:12px">
-      <div style="background:#fff;padding:8px 14px;border-bottom:1px solid #5f99cf;display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:16px">👽 reddit (${yr})</b>
-        <a href="https://www.reddit.com/" target="_blank" rel="noopener noreferrer" style="color:#369;font-size:11px">Open Real reddit.com ↗</a>
-      </div>
-      <div style="background:#fff;max-width:640px;margin:10px auto;padding:10px">
-        ${[["Welcome to r/nostalgia — what was your first website?", 1420, "r/nostalgia"],["AMA: I built a virtual desktop time machine in Termux", 894, "r/webdev"],["Found my old 2004 Winamp skin collection!", 631, "r/pics"]].map((p,i)=>`
-        <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eee;align-items:center">
-          <div style="text-align:center;min-width:42px"><button onclick="var s=document.getElementById('rv${i}');s.textContent=+s.textContent+1" style="border:0;background:none;cursor:pointer;font-size:14px">▲</button><div id="rv${i}" style="font-weight:bold;color:#ff4500">${p[1]}</div></div>
-          <div><b style="color:#00f;font-size:13.5px">${p[0]}</b><br><small style="color:#777">submitted to <b>${p[2]}</b> · Founded 2005</small></div>
-        </div>`).join("")}
+  if (platform === "instagram") {
+    if (y < 2010) return notBornYetHTML("Instagram", 2010, 2012, y, "Launched Oct 2010; Stories added 2016, Reels added 2020.");
+    const code = resolved.igCode || "DSRiMJpkhzD";
+    return `<!doctype html><html><body style="margin:0;background:#fafafa;color:#111;font-family:system-ui,sans-serif">
+      ${embedBar("instagram", resolved.original, "#fff", "#111")}
+      <div style="max-width:410px;margin:12px auto;padding:0 10px">
+        <iframe src="https://www.instagram.com/reel/${esc(code)}/embed/" style="width:100%;height:500px;border:1px solid #dbdbdb;border-radius:8px;background:#fff" allowfullscreen></iframe>
       </div></body></html>`;
   }
-  if (host.includes("instagram")) {
-    if (y < 2010) return notBornYetHTML("Instagram", 2010, 2012, y, "Launched in Oct 2010 for square mobile photos with retro filters, acquired by Meta in 2012, added Stories in 2016 and Reels in 2020.");
-    const isClassic = y <= 2015;
-    return `<!doctype html><html><body style="margin:0;background:#fafafa;font-family:system-ui,sans-serif;font-size:13px">
-      <div style="background:${isClassic?"#3f729b":"#fff"};color:${isClassic?"#fff":"#111"};padding:10px 16px;border-bottom:1px solid #dbdbdb;display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:18px;font-family:Georgia,serif">Instagram · ${yr}</b>
-        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:${isClassic?"#fff":"#0095f6"};text-decoration:none">Open Real Instagram ↗</a>
-      </div>
-      <div style="max-width:420px;margin:14px auto;background:#fff;border:1px solid #dbdbdb;border-radius:6px;overflow:hidden">
-        ${!isClassic?`<div style="display:flex;gap:10px;padding:10px;border-bottom:1px solid #efefef;font-size:11px;text-align:center"><div><div style="width:44px;height:44px;border-radius:50%;border:2px solid #e1306c;line-height:40px;font-size:20px">📸</div>Your Story</div><div><div style="width:44px;height:44px;border-radius:50%;border:2px solid #e1306c;line-height:40px;font-size:20px">🌆</div>retro_era</div></div>`:""}
-        <div style="padding:10px;font-weight:bold">📷 retro_traveler · <small style="font-weight:normal;color:#777">${isClassic?"Square Era (2010–2015)":"Stories & Reels Era"}</small></div>
-        <div id="igPic" style="height:240px;background:linear-gradient(135deg,#ff9a9e,#fad0c4,#a18cd1);display:flex;align-items:center;justify-content:center;font-size:68px">🌇</div>
-        <div style="padding:10px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #efefef">
-          <small style="width:100%;color:#666">Try Classic IG Filter:</small>
-          <button onclick="document.getElementById('igPic').style.filter='none'">Normal</button>
-          <button onclick="document.getElementById('igPic').style.filter='sepia(.45) contrast(1.2)'">1977</button>
-          <button onclick="document.getElementById('igPic').style.filter='contrast(1.4) saturate(1.6)'">Toaster</button>
-          <button onclick="document.getElementById('igPic').style.filter='grayscale(1)'">Inkwell</button>
-        </div>
-        <div style="padding:10px"><button onclick="this.textContent='❤️ 2,012 likes'" style="border:0;background:none;font-size:14px;cursor:pointer;padding:0">🤍 2,011 likes</button></div>
-      </div></body></html>`;
-  }
-  if (host.includes("tiktok") || host.includes("musical.ly")) {
-    if (y < 2016) return notBornYetHTML("TikTok", 2016, 2020, y, "Started as Musical.ly (2014) and Douyin/TikTok (Sept 2016), exploding globally in 2018–2020.");
+  if (platform === "tiktok") {
+    if (y < 2016) return notBornYetHTML("TikTok", 2016, 2020, y, "Launched as Douyin/TikTok in Sept 2016 after Musical.ly (2014).");
+    const tid = resolved.tiktokId;
+    const player = tid
+      ? `<iframe src="https://www.tiktok.com/player/v1/${esc(tid)}?music_info=1&description=1" style="width:100%;max-width:340px;height:520px;border:0;border-radius:12px;background:#000" allow="fullscreen" allowfullscreen></iframe>`
+      : `<div style="max-width:340px;margin:24px auto;padding:22px;background:#161823;border:1px solid #2f3346;border-radius:12px;text-align:center">
+           <div style="font-size:40px">🎵</div><h3>TikTok Video</h3>
+           <p style="font-size:12.5px;color:#cbd5e1">Shortlink detected. Click below to watch directly, or paste the full <i>tiktok.com/@user/video/ID</i> URL above to embed inline.</p>
+           <a href="${esc(resolved.resolvedUrl || resolved.original)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:8px;padding:9px 16px;background:#fe2c55;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">Watch on TikTok ↗</a>
+         </div>`;
     return `<!doctype html><html><body style="margin:0;background:#000;color:#fff;font-family:system-ui,sans-serif;text-align:center">
-      <div style="padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222">
-        <b>🎵 ${y <= 2017 ? "musical.ly / TikTok" : "TikTok · For You"} (${yr})</b>
-        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" style="color:#fe2c55;font-size:11px;text-decoration:none">Open Real TikTok ↗</a>
-      </div>
-      <div style="max-width:320px;height:360px;margin:14px auto;background:linear-gradient(160deg,#1f1c2c,#928dab);border-radius:14px;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:16px">
-        <div style="font-size:11px;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:99px;align-self:center">Following | <b>For You</b></div>
-        <div id="ttVid" style="font-size:64px">🕺🎶</div>
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;text-align:left">
-          <div><b>@nostalgia_fyp</b><br><small id="ttCap">${y<=2017?"15s lip-sync challenge!":"POV: browsing the 2020s internet #fyp"}</small></div>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <button onclick="this.textContent='❤️ 99K'" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer">🤍</button>
-            <button onclick="var e=['🕺🎶','☕📱','⚰️🕺','🎮🔥'];var c=['Dance trend!','Dalgona coffee!','Coffin dance!','Gaming clip!'];var i=Math.floor(Math.random()*4);document.getElementById('ttVid').textContent=e[i];document.getElementById('ttCap').textContent=c[i]" style="background:#fe2c55;border:0;color:#fff;padding:5px 8px;border-radius:8px;font-size:11px;cursor:pointer">Next ▼</button>
-          </div>
-        </div>
-      </div></body></html>`;
+      ${embedBar("tiktok", resolved.original, "#121212", "#fff")}
+      <div style="padding:12px">${player}</div></body></html>`;
   }
-  if (host.includes("facebook")) {
+  if (platform === "facebook") {
     if (y < 2004) return notBornYetHTML("Facebook", 2004, 2004, y, "Launched as TheFacebook at Harvard in February 2004.");
-    const isEarly = y <= 2006, bg = y <= 2016 ? "#3b5998" : "#1877f2";
-    return `<!doctype html><html><body style="margin:0;background:#e9ebee;font-family:Helvetica,Arial,sans-serif;font-size:13px">
-      <div style="background:${bg};color:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:20px">${isEarly?"[ thefacebook ]":"facebook"} · ${yr}</b>
-        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" style="color:#fff;font-size:11px;background:rgba(255,255,255,.2);padding:4px 9px;border-radius:5px;text-decoration:none">Open Real facebook.com ↗</a>
-      </div>
-      <div style="max-width:540px;margin:14px auto;padding:0 12px">
-        <div style="background:#fff;border:1px solid #dddfe2;border-radius:6px;padding:12px;margin-bottom:10px">
-          <div style="display:flex;gap:6px"><input id="fbIn" placeholder="What's on your mind (${yr})?" style="flex:1;padding:7px;border:1px solid #ccd0d5;border-radius:6px"><button onclick="var v=document.getElementById('fbIn').value;if(v){document.getElementById('fbF').innerHTML='<div style=\\'background:#fff;border:1px solid #dddfe2;border-radius:6px;padding:12px;margin-bottom:8px\\'><b>You</b> · <small>Just now</small><p>'+v.replace(/</g,'&lt;')+'</p></div>'+document.getElementById('fbF').innerHTML;document.getElementById('fbIn').value=''}" style="padding:7px 14px;border:0;border-radius:6px;background:${bg};color:#fff;font-weight:bold">Post</button></div>
-        </div>
-        <div id="fbF"><div style="background:#fff;border:1px solid #dddfe2;border-radius:6px;padding:12px"><b>Mark Zuckerberg</b> · <small>${yr}</small><p>${isEarly?"Launched TheFacebook at Harvard (Feb 2004).":"Connecting the world on Facebook."}</p><button onclick="this.textContent='👍 Liked (1,421)'">👍 Like (1,420)</button></div></div>
-      </div></body></html>`;
-  }
-  if (host.includes("youtube")) {
-    if (y < 2005) return notBornYetHTML("YouTube", 2005, 2009, y, "Founded in February 2005; 'Me at the zoo' was uploaded in April 2005.");
-    return `<!doctype html><html><body style="margin:0;background:#fff;font-family:Arial,sans-serif;font-size:13px">
-      <div style="padding:10px 16px;border-bottom:1px solid #e5e5e5;display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:20px">You<span style="background:#e00;color:#fff;padding:1px 6px;border-radius:4px">Tube</span> (${yr})</b>
-        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" style="font-size:11px;padding:5px 10px;background:#f1f1f1;color:#111;border-radius:6px;text-decoration:none">Open Real youtube.com ↗</a>
-      </div>
-      <div style="max-width:540px;margin:14px auto;padding:0 14px">
-        <div style="background:#000;color:#fff;height:200px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-direction:column"><div style="font-size:44px">▶</div><small>YouTube Player · ${yr}</small></div>
-        <h3 style="margin:10px 0 4px">Viral Video Archive (${yr})</h3>
-        <button style="background:#c00;color:#fff;border:0;padding:7px 14px;border-radius:4px;font-weight:bold" onclick="this.textContent='Subscribed ✓'">Subscribe</button>
+    const fbHref = resolved.resolvedUrl || resolved.original;
+    const plugin = fbHref.includes("/posts/") || fbHref.includes("/photo") ? "post.php" : "video.php";
+    return `<!doctype html><html><body style="margin:0;background:#f0f2f5;color:#111;font-family:Helvetica,Arial,sans-serif">
+      ${embedBar("facebook", resolved.original, "#3b5998", "#fff")}
+      <div style="max-width:460px;margin:14px auto;padding:0 10px;text-align:center">
+        <iframe src="https://www.facebook.com/plugins/${plugin}?href=${encodeURIComponent(fbHref)}&show_text=true&width=420" style="width:100%;min-height:460px;border:0;overflow:hidden;background:#fff;border-radius:8px" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+        <p style="font-size:11px;color:#65676b">If Facebook restricts embedding for share links, click <b>Open ↗</b> above or paste the direct <i>/reel/</i> URL.</p>
       </div></body></html>`;
   }
   return null;
 }
 
-function getErrorHTML(url, yr, style) {
+function getSocialPortalHTML(host, yr) {
+  const y = Number(yr);
+  if (host.includes("blogspot") || host.includes("blogger")) {
+    if (y < 1999) return notBornYetHTML("Blogspot", 1999, 2004, y, "Created in 1999, sparking the personal blogging boom.");
+    return `<!doctype html><html><body style="margin:0;background:#e6e9ed;font-family:Georgia,serif;color:#222"><div style="background:#ff5722;color:#fff;padding:10px 18px;font-family:Arial"><b>🅱️ Blogger / Blogspot · ${yr}</b></div><div style="max-width:600px;margin:16px auto;background:#fff;padding:16px;border:1px solid #ccc"><h2 style="margin-top:0;color:#b43">My Digital Diary (${yr})</h2><p>Customizing HTML templates and sharing life updates on Blogspot!</p></div></body></html>`;
+  }
+  if (host.includes("reddit")) {
+    if (y < 2005) return notBornYetHTML("Reddit", 2005, 2009, y, "Founded in 2005 as the front page of the internet.");
+    return `<!doctype html><html><body style="margin:0;background:#cee3f8;font-family:Verdana,sans-serif;font-size:12px"><div style="background:#fff;padding:8px 14px;border-bottom:1px solid #5f99cf;display:flex;justify-content:space-between"><b>👽 reddit (${yr})</b><a href="https://www.reddit.com/" target="_blank" rel="noopener noreferrer">Open Real reddit.com ↗</a></div><div style="background:#fff;max-width:620px;margin:10px auto;padding:12px"><b>▲ 1,420 · r/nostalgia:</b> What was the first website you visited?</div></body></html>`;
+  }
+  return null;
+}
+
+function getErrorHTML(url, yr) {
   return `<!doctype html><html><body style="font-family:system-ui,sans-serif;padding:32px;color:#334155;background:#f8fafc"><div style="max-width:460px;margin:0 auto"><h2>HTTP 404 — Not Found</h2><p style="font-size:13px;color:#64748b">${esc(url)} (${yr})</p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 14px;background:#2563eb;color:#fff;border-radius:6px;text-decoration:none;font-size:12px">Open Live Site ↗</a></div></body></html>`;
 }
